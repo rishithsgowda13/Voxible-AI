@@ -2,9 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
-import { TextToSpeechButton } from './TextToSpeechButton';
-import { MonitorPlay, X, Sparkles, Zap, Volume2, CornerDownLeft } from 'lucide-react';
-import Link from 'next/link';
+import { X, Zap, Volume2, CornerDownLeft } from 'lucide-react';
 
 // Rich vocabulary lexicon categorized by domain for sub-millisecond predictive completion
 const VOCABULARY_CORPUS = [
@@ -123,7 +121,7 @@ export function MessageEditor() {
   };
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-emerald-200/90 overflow-hidden flex flex-col mb-6 transition-all duration-300">
+    <div className="bg-white rounded-3xl shadow-sm border border-emerald-200/90 overflow-hidden flex flex-col h-full transition-all duration-300">
       {/* Header bar - Emerald Green Theme */}
       <div className="bg-emerald-700 text-white px-5 py-3.5 flex justify-between items-center shadow-xs">
         <div className="flex items-center gap-2">
@@ -194,18 +192,10 @@ export function MessageEditor() {
         </div>
         
         <div className="flex w-full sm:w-auto gap-2">
-          <Link 
-            href="/professional"
-            className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-emerald-200 hover:border-emerald-400 text-emerald-900 hover:text-emerald-950 rounded-xl flex items-center justify-center gap-1.5 font-bold text-xs transition-colors focus-visible:outline-emerald-600 shadow-2xs"
-          >
-            <MonitorPlay className="w-4 h-4 text-emerald-700" />
-            <span>Show Clinician</span>
-          </Link>
-
           <button
             onClick={handleSpeakNow}
             disabled={!message.trim()}
-            className="flex-1 sm:flex-none px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white rounded-xl flex items-center justify-center gap-2 font-bold text-xs shadow-sm transition-all active:scale-95"
+            className="w-full sm:w-auto px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white rounded-xl flex items-center justify-center gap-2 font-bold text-xs shadow-sm transition-all active:scale-95"
           >
             <Volume2 className="w-4 h-4" />
             <span>Speak Out Loud</span>
