@@ -228,8 +228,8 @@ export function AmbientResponsePanel() {
             )}
           </div>
 
-          {/* Live Dynamic Dialogue Exchange (Incoming Spoken Speech & User Output) */}
-          <div className="bg-slate-50/80 rounded-2xl p-3.5 border border-emerald-100 shadow-2xs max-h-[170px] overflow-y-auto flex flex-col gap-2.5">
+          {/* Live Dynamic Dialogue Exchange (Incoming Spoken Speech & User Output) - Elongated */}
+          <div className="bg-slate-50/80 rounded-2xl p-4 border border-emerald-100 shadow-2xs min-h-[290px] max-h-[360px] overflow-y-auto flex flex-col gap-2.5">
             {dialogueHistory.slice(-5).map((item) => (
               <div 
                 key={item.id}
