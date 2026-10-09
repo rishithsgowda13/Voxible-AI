@@ -1,4 +1,5 @@
 export type HospitalContext = 
+  | 'conversation'
   | 'reception'
   | 'doctor'
   | 'nurse'
