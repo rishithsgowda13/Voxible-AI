@@ -41,26 +41,67 @@ export function AmbientResponsePanel() {
   const quickReplies = useMemo(() => {
     const heard = (latestPartnerMessage?.text || liveAmbientTranscript || '').toLowerCase();
 
-    // Context-sensitive or utterance-sensitive replies
-    if (heard.includes('pain') || heard.includes('hurt') || heard.includes('feel')) {
+    // 1. Direct Casual Greetings (Hello, Hi, Hey)
+    if (/^(hello|hi|hey|good\s+day)[\s.!?,]*$/i.test(heard.trim()) || heard.includes('hello') || heard.includes('hey there') || heard === 'hi') {
       return [
-        { label: "Yes, it still hurts a lot.", gloss: "YES HURT STRONG" },
-        { label: "The pain is somewhat manageable now.", gloss: "PAIN OKAY NOW" },
-        { label: "I need pain medication please.", gloss: "NEED MEDICINE PAIN" },
-        { label: "Can you please check my chart?", gloss: "CHECK CHART PLEASE" },
+        { label: "Hello! How are you?", gloss: "HELLO HOW YOU" },
+        { label: "Hi there!", gloss: "HI HELLO" },
+        { label: "Hello, good to see you.", gloss: "HELLO GOOD SEE YOU" },
+        { label: "Hi, please give me a moment to type.", gloss: "HI WAIT I TYPE" },
       ];
     }
 
-    if (heard.includes('water') || heard.includes('drink') || heard.includes('thirsty') || heard.includes('eat')) {
+    // 2. Inquiries: "How are you", "How are you feeling", "How's your day"
+    if (heard.includes('how are you') || heard.includes('how do you feel') || heard.includes('how is everything')) {
+      return [
+        { label: "I am doing well, thank you!", gloss: "I DOING WELL THANK-YOU" },
+        { label: "A little tired, but feeling okay.", gloss: "TIRED BUT OKAY" },
+        { label: "I am resting, thank you for checking.", gloss: "RESTING THANK-YOU" },
+        { label: "Not feeling very well right now.", gloss: "NOT FEEL WELL" },
+      ];
+    }
+
+    // 3. Time-of-day greetings
+    if (heard.includes('good morning')) {
+      return [
+        { label: "Good morning! How are you?", gloss: "GOOD MORNING HOW YOU" },
+        { label: "Good morning! Doing well.", gloss: "GOOD MORNING WELL" },
+        { label: "Good morning, thank you.", gloss: "GOOD MORNING THANK-YOU" },
+        { label: "Morning! Please give me a moment.", gloss: "MORNING WAIT MOMENT" },
+      ];
+    }
+
+    if (heard.includes('good afternoon') || heard.includes('good evening')) {
+      return [
+        { label: "Good afternoon/evening!", gloss: "GOOD AFTERNOON" },
+        { label: "Hello! How are you today?", gloss: "HELLO HOW YOU" },
+        { label: "Doing fine, thank you.", gloss: "FINE THANK-YOU" },
+        { label: "Thank you for stopping by.", gloss: "THANK-YOU VISIT" },
+      ];
+    }
+
+    // 4. Pain & Clinical symptoms
+    if (heard.includes('pain') || heard.includes('hurt') || heard.includes('ache') || heard.includes('symptom')) {
+      return [
+        { label: "Yes, it still hurts a lot.", gloss: "YES HURT STRONG" },
+        { label: "The pain is manageable now.", gloss: "PAIN OKAY NOW" },
+        { label: "I need pain medication please.", gloss: "NEED MEDICINE PAIN" },
+        { label: "Could you check my chart please?", gloss: "CHECK CHART PLEASE" },
+      ];
+    }
+
+    // 5. Water, Food, Thirst
+    if (heard.includes('water') || heard.includes('drink') || heard.includes('thirsty') || heard.includes('eat') || heard.includes('hungry')) {
       return [
         { label: "Yes, please give me a glass of water.", gloss: "WANT WATER GLASS" },
         { label: "No, thank you, I am fine.", gloss: "NO THANK-YOU FINE" },
         { label: "Could I have a sip with a straw?", gloss: "WANT DRINK STRAW" },
-        { label: "I am not allowed to drink yet.", gloss: "NOT ALLOWED DRINK" },
+        { label: "I am not thirsty right now.", gloss: "NOT THIRSTY NOW" },
       ];
     }
 
-    if (heard.includes('doctor') || heard.includes('nurse') || heard.includes('examine') || heard.includes('test')) {
+    // 6. Doctor / Nurse arrival & examinations
+    if (heard.includes('doctor') || heard.includes('nurse') || heard.includes('examine') || heard.includes('test') || heard.includes('vitals')) {
       return [
         { label: "Yes, I am ready for the doctor.", gloss: "READY DOCTOR YES" },
         { label: "How long until they arrive?", gloss: "WHEN DOCTOR COME" },
@@ -69,32 +110,34 @@ export function AmbientResponsePanel() {
       ];
     }
 
-    if (heard.includes('how are you') || heard.includes('morning') || heard.includes('hello') || heard.includes('hi')) {
-      return [
-        { label: "Good morning! Doing well today.", gloss: "GOOD MORNING WELL" },
-        { label: "I am resting, thank you.", gloss: "RESTING THANK-YOU" },
-        { label: "A little tired, but feeling okay.", gloss: "TIRED BUT OKAY" },
-        { label: "Please give me a moment.", gloss: "WAIT MOMENT PLEASE" },
-      ];
-    }
-
+    // 7. Identity, Registration, Scheduling
     if (heard.includes('name') || heard.includes('id') || heard.includes('registration') || heard.includes('appointment')) {
       return [
         { label: "I have my ID and appointment card ready.", gloss: "HAVE ID CARD READY" },
         { label: "I need help completing the forms.", gloss: "HELP FORM WRITE NEED" },
-        { label: "Yes, this is my scheduled slot.", gloss: "YES SCHEDULE TIME" },
+        { label: "Yes, this is my scheduled time.", gloss: "YES SCHEDULE TIME" },
         { label: "Where should I wait?", gloss: "WHERE WAIT SIT" },
       ];
     }
 
-    // High-frequency universal human responses
+    // 8. Questions asking "Can you hear me" or "Did you understand"
+    if (heard.includes('hear me') || heard.includes('understand') || heard.includes('repeat')) {
+      return [
+        { label: "Yes, I understand clearly.", gloss: "YES I UNDERSTAND" },
+        { label: "Could you please repeat that slower?", gloss: "REPEAT SLOWER PLEASE" },
+        { label: "I missed that due to background noise.", gloss: "NOISE NOT HEAR" },
+        { label: "Please give me a moment to respond.", gloss: "WAIT I RESPOND" },
+      ];
+    }
+
+    // Universal human quick replies
     return [
       { label: "Yes, that sounds good.", gloss: "YES AGREE GOOD" },
-      { label: "No, not right now.", gloss: "NO NOT NOW" },
-      { label: "Thank you so much.", gloss: "THANK-YOU VERY-MUCH" },
-      { label: "Could you please repeat that slower?", gloss: "REPEAT SLOW PLEASE" },
+      { label: "No, thank you.", gloss: "NO THANK-YOU" },
+      { label: "Thank you very much.", gloss: "THANK-YOU VERY-MUCH" },
       { label: "Please give me a moment to type.", gloss: "WAIT I TYPE" },
-      { label: "I understand clearly.", gloss: "I UNDERSTAND CLEAR" },
+      { label: "Could you please repeat that?", gloss: "REPEAT PLEASE" },
+      { label: "I understand.", gloss: "I UNDERSTAND" },
     ];
   }, [latestPartnerMessage, liveAmbientTranscript]);
 
