@@ -47,7 +47,7 @@ export function ProfessionalPage() {
               <div className="flex items-center gap-2 text-teal-50">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <p className="text-xs">
-                  Source: {currentMode === 'speak' ? 'Speech Recognition' : currentMode === 'painmap' ? 'Clinical Pain Assessment' : currentMode === 'gesture' ? 'Sign Gesture Landmark Match' : 'Adaptive AAC'}
+                  Source: {currentMode === 'speak' ? 'Speech Recognition' : currentMode === 'painmap' ? 'Clinical Pain Assessment' : currentMode === 'bidirectional' ? 'Bidirectional Stream' : 'Adaptive AAC'}
                 </p>
               </div>
             </div>

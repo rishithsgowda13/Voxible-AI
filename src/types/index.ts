@@ -12,8 +12,7 @@ export type CommunicationMode =
   | 'type'
   | 'quick'
   | 'bidirectional'
-  | 'painmap'
-  | 'gesture';
+  | 'painmap';
 
 export type Language = 
   | 'en'
