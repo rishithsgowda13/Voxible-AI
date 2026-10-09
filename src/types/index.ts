@@ -46,6 +46,14 @@ export interface PainReport {
   symptoms: string[];
 }
 
+export interface UsageInteraction {
+  phraseText: string;
+  count: number;
+  lastUsedTimestamp: number;
+  context: HospitalContext;
+  glosses?: string[];
+}
+
 export interface AppState {
   currentContext: HospitalContext;
   currentMode: CommunicationMode;
@@ -56,4 +64,5 @@ export interface AppState {
   dialogueHistory: DialogueMessage[];
   confidence: number;
   painReport: PainReport;
+  usageInteractions: Record<string, UsageInteraction>;
 }

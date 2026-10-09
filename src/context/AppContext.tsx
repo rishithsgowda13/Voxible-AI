@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { HospitalContext, CommunicationMode, Language, DialogueMessage, PainReport } from '../types';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { HospitalContext, CommunicationMode, Language, DialogueMessage, PainReport, UsageInteraction } from '../types';
 
 interface AppContextType {
   currentContext: HospitalContext;
@@ -27,9 +27,59 @@ interface AppContextType {
   setPainReport: React.Dispatch<React.SetStateAction<PainReport>>;
   triggerFailureRecovery: boolean;
   setTriggerFailureRecovery: (b: boolean) => void;
+  // Adaptive Personalization Engine State & Methods
+  usageInteractions: Record<string, UsageInteraction>;
+  trackPhraseUsage: (phraseText: string, context?: HospitalContext, glosses?: string[]) => void;
+  resetUsageMetrics: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
+
+// Default seed phrases to start with realistic frequency values
+const initialSeedUsage: Record<string, UsageInteraction> = {
+  "I need assistance right now.": {
+    phraseText: "I need assistance right now.",
+    count: 14,
+    lastUsedTimestamp: Date.now() - 1000 * 60 * 5, // 5 mins ago
+    context: "nurse",
+    glosses: ["ASSIST", "NOW", "NEED"]
+  },
+  "I am in pain.": {
+    phraseText: "I am in pain.",
+    count: 11,
+    lastUsedTimestamp: Date.now() - 1000 * 60 * 12,
+    context: "nurse",
+    glosses: ["PAIN", "HURT", "STRONG"]
+  },
+  "Thank you very much.": {
+    phraseText: "Thank you very much.",
+    count: 9,
+    lastUsedTimestamp: Date.now() - 1000 * 60 * 20,
+    context: "general",
+    glosses: ["THANK-YOU", "APPRECIATE"]
+  },
+  "Please give me a moment to communicate.": {
+    phraseText: "Please give me a moment to communicate.",
+    count: 7,
+    lastUsedTimestamp: Date.now() - 1000 * 60 * 35,
+    context: "doctor",
+    glosses: ["WAIT", "MOMENT", "COMMUNICATE"]
+  },
+  "Could the professor please repeat that slide?": {
+    phraseText: "Could the professor please repeat that slide?",
+    count: 6,
+    lastUsedTimestamp: Date.now() - 1000 * 60 * 50,
+    context: "classroom",
+    glosses: ["REPEAT", "SLIDE", "PLEASE"]
+  },
+  "May I please have a glass of drinking water?": {
+    phraseText: "May I please have a glass of drinking water?",
+    count: 5,
+    lastUsedTimestamp: Date.now() - 1000 * 60 * 80,
+    context: "general",
+    glosses: ["WANT", "WATER", "DRINK"]
+  }
+};
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [currentContext, setCurrentContext] = useState<HospitalContext>('reception');
@@ -41,6 +91,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [confidence, setConfidence] = useState(98);
   const [triggerFailureRecovery, setTriggerFailureRecovery] = useState(false);
+  const [usageInteractions, setUsageInteractions] = useState<Record<string, UsageInteraction>>(initialSeedUsage);
   
   const [painReport, setPainReport] = useState<PainReport>({
     level: 4,
@@ -69,20 +120,57 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   ]);
 
-  const addDialogueMessage = (msg: Omit<DialogueMessage, 'id' | 'timestamp'>) => {
+  // Track phrase usage with recency metadata
+  const trackPhraseUsage = useCallback((phraseText: string, context?: HospitalContext, glosses?: string[]) => {
+    if (!phraseText || !phraseText.trim()) return;
+    const cleanText = phraseText.trim();
+    const activeCtx = context || currentContext;
+
+    setUsageInteractions(prev => {
+      const existing = prev[cleanText];
+      const updated: UsageInteraction = {
+        phraseText: cleanText,
+        count: existing ? existing.count + 1 : 1,
+        lastUsedTimestamp: Date.now(),
+        context: activeCtx,
+        glosses: glosses || existing?.glosses
+      };
+      const nextState = { ...prev, [cleanText]: updated };
+      
+      try {
+        localStorage.setItem('voxable_usage_metrics', JSON.stringify(nextState));
+      } catch (_) {}
+
+      return nextState;
+    });
+  }, [currentContext]);
+
+  const resetUsageMetrics = useCallback(() => {
+    setUsageInteractions(initialSeedUsage);
+    try {
+      localStorage.setItem('voxable_usage_metrics', JSON.stringify(initialSeedUsage));
+    } catch (_) {}
+  }, []);
+
+  const addDialogueMessage = useCallback((msg: Omit<DialogueMessage, 'id' | 'timestamp'>) => {
     const newMsg: DialogueMessage = {
       ...msg,
       id: 'msg-' + Date.now(),
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
     setDialogueHistory(prev => [...prev, newMsg]);
-  };
+
+    // Automatically register user utterances into frequency-recency telemetry
+    if (msg.sender === 'user') {
+      trackPhraseUsage(msg.text, currentContext, msg.glosses);
+    }
+  }, [currentContext, trackPhraseUsage]);
 
   const clearDialogueHistory = () => {
     setDialogueHistory([]);
   };
 
-  // Persist settings locally
+  // Load persistent settings & telemetry metrics
   useEffect(() => {
     try {
       const savedLang = localStorage.getItem('voxable_lang') as Language;
@@ -96,6 +184,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       
       const savedRM = localStorage.getItem('voxable_rm');
       if (savedRM) setReducedMotion(savedRM === 'true');
+
+      const savedMetrics = localStorage.getItem('voxable_usage_metrics');
+      if (savedMetrics) {
+        const parsed = JSON.parse(savedMetrics);
+        if (parsed && typeof parsed === 'object') {
+          setUsageInteractions(parsed);
+        }
+      }
     } catch (_) {
       // Ignore localStorage errors
     }
@@ -138,7 +234,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       dialogueHistory, addDialogueMessage, clearDialogueHistory,
       confidence, setConfidence,
       painReport, setPainReport,
-      triggerFailureRecovery, setTriggerFailureRecovery
+      triggerFailureRecovery, setTriggerFailureRecovery,
+      usageInteractions, trackPhraseUsage, resetUsageMetrics
     }}>
       {children}
     </AppContext.Provider>
