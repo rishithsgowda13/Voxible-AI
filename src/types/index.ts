@@ -18,7 +18,9 @@ export type CommunicationMode =
 export type Language = 
   | 'en'
   | 'hi'
-  | 'kn';
+  | 'kn'
+  | 'es'
+  | 'te';
 
 export interface Phrase {
   id: string;
