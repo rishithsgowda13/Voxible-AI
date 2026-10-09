@@ -380,37 +380,57 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Track recently synthesized user utterances to prevent self-echo
-  const recentlySynthesizedRef = React.useRef<{ text: string; time: number }[]>([]);
+  const recentlySynthesizedRef = React.useRef<{ text: string; words: string[]; time: number }[]>([]);
   const isSpeakingTtsRef = React.useRef(false);
 
   const playSynthesizedSpeech = useCallback((textToSpeak: string) => {
     if (!textToSpeak || !textToSpeak.trim()) return;
-    const clean = textToSpeak.trim();
+    const clean = textToSpeak.trim().toLowerCase().replace(/[^a-z0-9\s]/g, '');
+    const wordList = clean.split(/\s+/).filter(w => w.length > 2);
 
-    recentlySynthesizedRef.current.push({ text: clean.toLowerCase(), time: Date.now() });
-    // Keep only last 10 entries within 30 seconds
-    const cutoff = Date.now() - 30000;
+    recentlySynthesizedRef.current.push({ 
+      text: clean, 
+      words: wordList, 
+      time: Date.now() 
+    });
+    // Keep entries within last 45 seconds
+    const cutoff = Date.now() - 45000;
     recentlySynthesizedRef.current = recentlySynthesizedRef.current.filter(item => item.time > cutoff);
+
+    // Immediately mute and pause ambient recognition while user audio is synthesized
+    isSpeakingTtsRef.current = true;
+    setLiveAmbientTranscript('');
+
+    if (ambientRecognitionRef.current) {
+      try {
+        ambientRecognitionRef.current.abort();
+      } catch (_) {}
+    }
 
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
-      isSpeakingTtsRef.current = true;
-      const utterance = new SpeechSynthesisUtterance(clean);
+      const utterance = new SpeechSynthesisUtterance(textToSpeak.trim());
       
-      utterance.onend = () => {
-        // Add a 600ms grace period after voice ends before unblocking ambient mic
+      const resumeListening = () => {
+        // Wait 1200ms after audio playback completes before unpausing microphone
         setTimeout(() => {
           isSpeakingTtsRef.current = false;
-        }, 600);
+          if (ambientRecognitionRef.current && isAmbientListening) {
+            try {
+              ambientRecognitionRef.current.start();
+            } catch (_) {}
+          }
+        }, 1200);
       };
 
-      utterance.onerror = () => {
-        isSpeakingTtsRef.current = false;
-      };
+      utterance.onend = resumeListening;
+      utterance.onerror = resumeListening;
 
       window.speechSynthesis.speak(utterance);
+    } else {
+      isSpeakingTtsRef.current = false;
     }
-  }, []);
+  }, [isAmbientListening]);
 
   // Continuous Speech Recognition Engine (Always listens to nearby speech)
   useEffect(() => {
@@ -461,13 +481,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               const cleaned = transcript.trim();
               const lowerCleaned = cleaned.toLowerCase();
 
-              // Check if this audio matches user's recent synthesized speech
+              // Check if this audio matches user's recent synthesized speech (full or word-level overlap)
+              const normalizedTranscript = lowerCleaned.replace(/[^a-z0-9\s]/g, '');
+              const transcriptWords = normalizedTranscript.split(/\s+/).filter(w => w.length > 2);
+
               const isSelfEcho = recentlySynthesizedRef.current.some(item => {
-                return (
-                  lowerCleaned === item.text ||
-                  lowerCleaned.includes(item.text) ||
-                  item.text.includes(lowerCleaned)
-                );
+                // Direct match or substring containment
+                if (
+                  normalizedTranscript === item.text ||
+                  normalizedTranscript.includes(item.text) ||
+                  item.text.includes(normalizedTranscript)
+                ) {
+                  return true;
+                }
+
+                // Word-level overlap (catches partial STT hearing during TTS playback)
+                if (transcriptWords.length > 0 && item.words.length > 0) {
+                  const commonWords = transcriptWords.filter(w => item.words.includes(w));
+                  if (commonWords.length >= Math.ceil(transcriptWords.length * 0.5)) {
+                    return true;
+                  }
+                }
+
+                return false;
               });
 
               if (isSelfEcho) {
