@@ -1,7 +1,15 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { HospitalContext, CommunicationMode, Language, DialogueMessage, PainReport, UsageInteraction } from '../types';
+import { 
+  HospitalContext, 
+  CommunicationMode, 
+  Language, 
+  DialogueMessage, 
+  PainReport, 
+  UsageInteraction,
+  SurveyFeedbackLog 
+} from '../types';
 
 interface AppContextType {
   currentContext: HospitalContext;
@@ -31,16 +39,20 @@ interface AppContextType {
   usageInteractions: Record<string, UsageInteraction>;
   trackPhraseUsage: (phraseText: string, context?: HospitalContext, glosses?: string[]) => void;
   resetUsageMetrics: () => void;
+  // Micro-Survey Telemetry State & Methods
+  isFeedbackModalOpen: boolean;
+  setIsFeedbackModalOpen: (open: boolean) => void;
+  surveyFeedbackLogs: SurveyFeedbackLog[];
+  submitFeedbackLog: (log: Omit<SurveyFeedbackLog, 'id' | 'timestamp'>) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-// Default seed phrases to start with realistic frequency values
 const initialSeedUsage: Record<string, UsageInteraction> = {
   "I need assistance right now.": {
     phraseText: "I need assistance right now.",
     count: 14,
-    lastUsedTimestamp: Date.now() - 1000 * 60 * 5, // 5 mins ago
+    lastUsedTimestamp: Date.now() - 1000 * 60 * 5,
     context: "nurse",
     glosses: ["ASSIST", "NOW", "NEED"]
   },
@@ -81,6 +93,17 @@ const initialSeedUsage: Record<string, UsageInteraction> = {
   }
 };
 
+const initialSeedFeedback: SurveyFeedbackLog[] = [
+  {
+    id: 'fb-1',
+    timestamp: '10:45 AM',
+    overallClarity: 'Yes',
+    primaryChallenge: 'Speed',
+    dynamicFollowUpChoice: 'Microphone speech-to-text processing delay',
+    freeformNote: 'Cloud transcription worked accurately once initiated.'
+  }
+];
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [currentContext, setCurrentContext] = useState<HospitalContext>('reception');
   const [currentMode, setCurrentMode] = useState<CommunicationMode>('quick');
@@ -92,6 +115,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [confidence, setConfidence] = useState(98);
   const [triggerFailureRecovery, setTriggerFailureRecovery] = useState(false);
   const [usageInteractions, setUsageInteractions] = useState<Record<string, UsageInteraction>>(initialSeedUsage);
+  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
+  const [surveyFeedbackLogs, setSurveyFeedbackLogs] = useState<SurveyFeedbackLog[]>(initialSeedFeedback);
   
   const [painReport, setPainReport] = useState<PainReport>({
     level: 4,
@@ -120,7 +145,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   ]);
 
-  // Track phrase usage with recency metadata
   const trackPhraseUsage = useCallback((phraseText: string, context?: HospitalContext, glosses?: string[]) => {
     if (!phraseText || !phraseText.trim()) return;
     const cleanText = phraseText.trim();
@@ -160,7 +184,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     setDialogueHistory(prev => [...prev, newMsg]);
 
-    // Automatically register user utterances into frequency-recency telemetry
     if (msg.sender === 'user') {
       trackPhraseUsage(msg.text, currentContext, msg.glosses);
     }
@@ -169,6 +192,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const clearDialogueHistory = () => {
     setDialogueHistory([]);
   };
+
+  const submitFeedbackLog = useCallback((logData: Omit<SurveyFeedbackLog, 'id' | 'timestamp'>) => {
+    const newLog: SurveyFeedbackLog = {
+      ...logData,
+      id: 'fb-' + Date.now(),
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setSurveyFeedbackLogs(prev => {
+      const updated = [newLog, ...prev];
+      try {
+        localStorage.setItem('voxable_feedback_logs', JSON.stringify(updated));
+      } catch (_) {}
+      return updated;
+    });
+  }, []);
 
   // Load persistent settings & telemetry metrics
   useEffect(() => {
@@ -192,9 +231,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setUsageInteractions(parsed);
         }
       }
-    } catch (_) {
-      // Ignore localStorage errors
-    }
+
+      const savedFeedback = localStorage.getItem('voxable_feedback_logs');
+      if (savedFeedback) {
+        const parsed = JSON.parse(savedFeedback);
+        if (Array.isArray(parsed)) {
+          setSurveyFeedbackLogs(parsed);
+        }
+      }
+    } catch (_) {}
   }, []);
 
   useEffect(() => {
@@ -217,9 +262,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } else {
         document.documentElement.style.fontSize = '16px';
       }
-    } catch (_) {
-      // Ignore localStorage errors
-    }
+    } catch (_) {}
   }, [language, highContrast, textSize, reducedMotion]);
 
   return (
@@ -235,7 +278,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       confidence, setConfidence,
       painReport, setPainReport,
       triggerFailureRecovery, setTriggerFailureRecovery,
-      usageInteractions, trackPhraseUsage, resetUsageMetrics
+      usageInteractions, trackPhraseUsage, resetUsageMetrics,
+      isFeedbackModalOpen, setIsFeedbackModalOpen,
+      surveyFeedbackLogs, submitFeedbackLog
     }}>
       {children}
     </AppContext.Provider>

@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, Settings, Info, HeartPulse } from 'lucide-react';
+import { Settings, Info, HeartPulse, MessageSquarePlus } from 'lucide-react';
+import { useAppContext } from '../context/AppContext';
 
 export function AppHeader() {
   const pathname = usePathname();
+  const { setIsFeedbackModalOpen } = useAppContext();
 
   return (
-    <header className="bg-white border-b border-teal-100 shadow-xs sticky top-0 z-10">
+    <header className="bg-white border-b border-teal-100 shadow-xs sticky top-0 z-30">
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 text-teal-700 hover:text-teal-800 transition-colors rounded-lg focus-visible:outline-teal-500 p-1 -ml-1">
           <div className="bg-gradient-to-tr from-teal-600 to-teal-400 p-1.5 rounded-lg text-white shadow-xs">
@@ -22,12 +24,25 @@ export function AppHeader() {
           </div>
         </Link>
         
-        <nav className="hidden md:flex items-center gap-1">
-          <NavLink href="/patient" current={pathname === '/patient'}>Assistant</NavLink>
-          <NavLink href="/professional" current={pathname === '/professional'}>Partner / Clinician</NavLink>
-          <NavLink href="/settings" current={pathname === '/settings'} icon={<Settings className="w-4 h-4" />}>Settings</NavLink>
-          <NavLink href="/about" current={pathname === '/about'} icon={<Info className="w-4 h-4" />}>About</NavLink>
-        </nav>
+        <div className="flex items-center gap-2">
+          <nav className="hidden md:flex items-center gap-1">
+            <NavLink href="/patient" current={pathname === '/patient'}>Assistant</NavLink>
+            <NavLink href="/professional" current={pathname === '/professional'}>Partner / Clinician</NavLink>
+            <NavLink href="/settings" current={pathname === '/settings'} icon={<Settings className="w-4 h-4" />}>Settings</NavLink>
+            <NavLink href="/about" current={pathname === '/about'} icon={<Info className="w-4 h-4" />}>About</NavLink>
+          </nav>
+
+          {/* Permanent High-Contrast Feedback Button */}
+          <button
+            onClick={() => setIsFeedbackModalOpen(true)}
+            aria-label="Open AI Adaptive Micro-Survey Feedback"
+            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-2xs hover:shadow-xs focus-visible:outline-purple-500"
+          >
+            <MessageSquarePlus className="w-4 h-4 text-purple-600" />
+            <span className="hidden sm:inline">Feedback</span>
+            <span className="w-2 h-2 rounded-full bg-purple-600"></span>
+          </button>
+        </div>
       </div>
     </header>
   );

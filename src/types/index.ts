@@ -54,6 +54,15 @@ export interface UsageInteraction {
   glosses?: string[];
 }
 
+export interface SurveyFeedbackLog {
+  id: string;
+  timestamp: string;
+  overallClarity: 'Yes' | 'Partially' | 'No';
+  primaryChallenge: 'Speed' | 'Missing Words' | 'Confusing Layout' | 'Noise Interference';
+  dynamicFollowUpChoice: string;
+  freeformNote?: string;
+}
+
 export interface AppState {
   currentContext: HospitalContext;
   currentMode: CommunicationMode;
@@ -65,4 +74,6 @@ export interface AppState {
   confidence: number;
   painReport: PainReport;
   usageInteractions: Record<string, UsageInteraction>;
+  surveyFeedbackLogs: SurveyFeedbackLog[];
+  isFeedbackModalOpen: boolean;
 }

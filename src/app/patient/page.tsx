@@ -11,11 +11,12 @@ import { BidirectionalHub } from '../../components/BidirectionalHub';
 import { HospitalPainMap } from '../../components/HospitalPainMap';
 import { GestureVisionPanel } from '../../components/GestureVisionPanel';
 import { AdaptivePhraseEngine } from '../../components/AdaptivePhraseEngine';
+import { AdaptiveFeedbackModal } from '../../components/AdaptiveFeedbackModal';
 import { useAppContext } from '../../context/AppContext';
-import { AlertCircle, PhoneCall, HeartHandshake } from 'lucide-react';
+import { AlertCircle, PhoneCall, HeartHandshake, MessageSquarePlus } from 'lucide-react';
 
 export default function PatientPage() {
-  const { currentMode, currentContext, setMessage, addDialogueMessage } = useAppContext();
+  const { currentMode, currentContext, setMessage, addDialogueMessage, setIsFeedbackModalOpen } = useAppContext();
 
   const handleTriggerEmergency = (phrase: string) => {
     setMessage(phrase);
@@ -67,10 +68,33 @@ export default function PatientPage() {
             </div>
           </div>
           
-          {/* Side Panel: Message Editor & Emergency Dispatch */}
+          {/* Side Panel: Message Editor, Emergency Dispatch & Micro-Survey Trigger */}
           <div className="md:col-span-5 lg:col-span-4 flex flex-col mt-4 md:mt-0">
             <div className="sticky top-20 flex flex-col gap-4">
               <MessageEditor />
+
+              {/* End of Session / Post-Session Feedback Trigger Card */}
+              <div className="bg-purple-50/70 border border-purple-200/80 p-4 rounded-2xl flex flex-col gap-2.5 shadow-2xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-purple-950 uppercase tracking-wider flex items-center gap-1.5">
+                    <MessageSquarePlus className="w-3.5 h-3.5 text-purple-600" />
+                    <span>Post-Session Micro-Survey</span>
+                  </span>
+                  <span className="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-semibold">
+                    Branching AI
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600">
+                  Rate recognition speed, missing vocabulary, or noise friction to personalize your AI model.
+                </p>
+                <button
+                  onClick={() => setIsFeedbackModalOpen(true)}
+                  className="min-h-[44px] w-full py-2.5 px-3 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
+                >
+                  <span>Launch 2-Step Adaptive Survey</span>
+                  <span className="text-[11px]">➔</span>
+                </button>
+              </div>
               
               {/* Emergency Card */}
               {currentContext === 'emergency' ? (
@@ -112,6 +136,10 @@ export default function PatientPage() {
           </div>
         </div>
       </main>
+
+      {/* Adaptive Micro-Survey Modal Component */}
+      <AdaptiveFeedbackModal />
+
       <MobileNavigation />
     </>
   );
