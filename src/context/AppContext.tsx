@@ -38,6 +38,13 @@ interface AppContextType {
   setPainReport: React.Dispatch<React.SetStateAction<PainReport>>;
   triggerFailureRecovery: boolean;
   setTriggerFailureRecovery: (b: boolean) => void;
+  // Continuous Always-On Ambient Listening & AI Quick Replies
+  isAmbientListening: boolean;
+  setIsAmbientListening: (active: boolean) => void;
+  toggleAmbientListening: () => void;
+  liveAmbientTranscript: string;
+  setLiveAmbientTranscript: (text: string) => void;
+  ambientError: string | null;
   // Adaptive Personalization Engine State & Methods
   usageInteractions: Record<string, UsageInteraction>;
   trackPhraseUsage: (phraseText: string, context?: HospitalContext, glosses?: string[]) => void;
@@ -138,6 +145,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isLayoutFlattened, setIsLayoutFlattened] = useState(false);
   const [largeAccessibilityMode, setLargeAccessibilityMode] = useState(false);
   const [isOtaUpdating, setIsOtaUpdating] = useState(false);
+
+  // Always-On Ambient Speech Recognition State
+  const [isAmbientListening, setIsAmbientListening] = useState(true);
+  const [liveAmbientTranscript, setLiveAmbientTranscript] = useState('');
+  const [ambientError, setAmbientError] = useState<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const ambientRecognitionRef = React.useRef<any>(null);
+  const restartTimerRef = React.useRef<NodeJS.Timeout | null>(null);
   
   const [painReport, setPainReport] = useState<PainReport>({
     level: 4,
@@ -351,6 +366,136 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setDialogueHistory([]);
   };
 
+  const toggleAmbientListening = useCallback(() => {
+    setIsAmbientListening(prev => {
+      const next = !prev;
+      if (!next && ambientRecognitionRef.current) {
+        try {
+          ambientRecognitionRef.current.stop();
+        } catch (_) {}
+      }
+      return next;
+    });
+  }, []);
+
+  // Continuous Speech Recognition Engine (Always listens to nearby speech)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const SpeechRecognition = (window as unknown as any).SpeechRecognition || (window as unknown as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setAmbientError('Web Speech API is not supported in this browser. Please use Chrome, Edge, or Safari.');
+      return;
+    }
+
+    let recognition: any = null;
+    let isActive = true;
+
+    const startListening = () => {
+      if (!isActive || !isAmbientListening) return;
+
+      try {
+        if (ambientRecognitionRef.current) {
+          try { ambientRecognitionRef.current.abort(); } catch (_) {}
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        if (language === 'hi') recognition.lang = 'hi-IN';
+        else if (language === 'kn') recognition.lang = 'kn-IN';
+        else recognition.lang = 'en-US';
+
+        recognition.onstart = () => {
+          setAmbientError(null);
+        };
+
+        recognition.onresult = (event: any) => {
+          let interimText = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              const cleaned = transcript.trim();
+              if (cleaned.length > 0) {
+                // Generate sign glosses
+                const stopwords = new Set(['is', 'are', 'am', 'the', 'a', 'an', 'to', 'of', 'for', 'in', 'on', 'at', 'by']);
+                const glosses = cleaned
+                  .toUpperCase()
+                  .replace(/[^\w\s]/gi, '')
+                  .split(/\s+/)
+                  .filter((w: string) => !stopwords.has(w.toLowerCase()) && w.length > 0)
+                  .slice(0, 5);
+
+                // Add to dialogue stream as partner speech
+                addDialogueMessage({
+                  sender: 'partner',
+                  senderLabel: 'Nearby Speaker (Continuous Mic)',
+                  text: cleaned,
+                  glosses,
+                  confidence: 96
+                });
+                setLiveAmbientTranscript('');
+              }
+            } else {
+              interimText += transcript + ' ';
+            }
+          }
+
+          if (interimText) {
+            setLiveAmbientTranscript(interimText.trim());
+          }
+        };
+
+        recognition.onerror = (event: any) => {
+          if (event.error === 'not-allowed') {
+            setAmbientError('Microphone permission denied. Please allow microphone access in your browser settings.');
+          } else if (event.error === 'no-speech') {
+            // expected in quiet environments
+          } else {
+            console.warn('Speech recognition warning:', event.error);
+          }
+        };
+
+        recognition.onend = () => {
+          if (isActive && isAmbientListening) {
+            // Auto-restart to keep always listening
+            if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+            restartTimerRef.current = setTimeout(() => {
+              if (isActive && isAmbientListening) {
+                try {
+                  startListening();
+                } catch (_) {}
+              }
+            }, 500);
+          }
+        };
+
+        ambientRecognitionRef.current = recognition;
+        recognition.start();
+      } catch (err) {
+        console.warn('Microphone start error:', err);
+      }
+    };
+
+    if (isAmbientListening) {
+      startListening();
+    }
+
+    return () => {
+      isActive = false;
+      if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
+      if (ambientRecognitionRef.current) {
+        try {
+          ambientRecognitionRef.current.abort();
+        } catch (_) {}
+      }
+    };
+  }, [isAmbientListening, language, addDialogueMessage]);
+
   const submitFeedbackLog = useCallback((logData: Omit<SurveyFeedbackLog, 'id' | 'timestamp'>) => {
     const newLog: SurveyFeedbackLog = {
       ...logData,
@@ -439,6 +584,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       confidence, setConfidence,
       painReport, setPainReport,
       triggerFailureRecovery, setTriggerFailureRecovery,
+      // Continuous Ambient Microphone & AI Quick Replies
+      isAmbientListening, setIsAmbientListening, toggleAmbientListening,
+      liveAmbientTranscript, setLiveAmbientTranscript, ambientError,
+      // Priority usage metrics
       usageInteractions, trackPhraseUsage, resetUsageMetrics,
       isFeedbackModalOpen, setIsFeedbackModalOpen,
       surveyFeedbackLogs, submitFeedbackLog,
