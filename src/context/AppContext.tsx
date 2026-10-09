@@ -12,6 +12,7 @@ import {
   Phrase 
 } from '../types';
 import { phrases as initialPhrases } from '../data/phrases';
+import { SupabaseTelemetryService } from '../lib/supabase';
 
 interface AppContextType {
   currentContext: HospitalContext;
@@ -339,6 +340,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (msg.sender === 'user') {
       trackPhraseUsage(msg.text, currentContext, msg.glosses);
     }
+
+    // Asynchronously sync to Supabase PostgreSQL cloud channel
+    SupabaseTelemetryService.syncMessage(msg).catch(console.warn);
   }, [currentContext, trackPhraseUsage]);
 
   const clearDialogueHistory = () => {
@@ -359,6 +363,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } catch (_) {}
       return updated;
     });
+
+    // Asynchronously sync to Supabase survey telemetry
+    SupabaseTelemetryService.syncSurveyFeedback(logData).catch(console.warn);
   }, []);
 
   // Load persistent settings & telemetry metrics
