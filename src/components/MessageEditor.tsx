@@ -36,7 +36,8 @@ export function MessageEditor() {
     trackPhraseUsage, 
     addDialogueMessage,
     playSynthesizedSpeech,
-    liveAmbientTranscript
+    liveAmbientTranscript,
+    language
   } = useAppContext();
 
   // 1. Get the most recent conversation utterances (what people or user just said)
@@ -158,22 +159,34 @@ export function MessageEditor() {
       } else if (latestSpoken.includes('repeat') || latestSpoken.includes('hear')) {
         ["could", "please", "repeat", "slower", "understand", "again"].forEach(addSuggestion);
       } else {
-        // Conversation defaults
-        const contextualDefaults: Record<string, string[]> = {
-          doctor: ["pain", "symptoms", "medication", "dizzy", "headache", "chest"],
-          nurse: ["assistance", "water", "bed", "help", "blanket", "restroom"],
-          pharmacy: ["prescription", "dosage", "pills", "instructions", "medicine"],
-          classroom: ["repeat", "question", "slide", "write", "time"],
-          emergency: ["help", "breathing", "urgent", "allergy", "danger"],
-          general: ["please", "thank", "need", "water", "understand", "wait"]
+        // Conversation defaults per language
+        const multilingualDefaults: Record<string, string[]> = {
+          hi: ["हाँ", "नमस्ते", "दर्द", "मदद", "धन्यवाद", "पानी", "डॉक्टर"],
+          kn: ["ಹೌದು", "ನಮಸ್ಕಾರ", "ನೋವು", "ಸಹಾಯ", "ಧನ್ಯವಾದಗಳು", "ನೀರು", "ವೈದ್ಯರು"],
+          te: ["అవును", "నమస్కారం", "నెప్పి", "సహాయం", "ధన్యవాదాలు", "నీరు", "వైద్యుడు"],
+          es: ["sí", "hola", "dolor", "ayuda", "gracias", "agua", "médico"],
+          en: ["please", "thank", "need", "water", "understand", "wait"]
         };
-        const defaults = contextualDefaults[currentContext] || contextualDefaults.general;
-        defaults.forEach(addSuggestion);
+
+        if (language !== 'en' && multilingualDefaults[language]) {
+          multilingualDefaults[language].forEach(w => suggestions.push(w));
+        } else {
+          const contextualDefaults: Record<string, string[]> = {
+            doctor: ["pain", "symptoms", "medication", "dizzy", "headache", "chest"],
+            nurse: ["assistance", "water", "bed", "help", "blanket", "restroom"],
+            pharmacy: ["prescription", "dosage", "pills", "instructions", "medicine"],
+            classroom: ["repeat", "question", "slide", "write", "time"],
+            emergency: ["help", "breathing", "urgent", "allergy", "danger"],
+            general: ["please", "thank", "need", "water", "understand", "wait"]
+          };
+          const defaults = contextualDefaults[currentContext] || contextualDefaults.general;
+          defaults.forEach(addSuggestion);
+        }
       }
     }
 
     return suggestions.slice(0, 7);
-  }, [currentPrefix, lastTypedWord, recentPartnerUtterances, liveAmbientTranscript, currentContext]);
+  }, [currentPrefix, lastTypedWord, recentPartnerUtterances, liveAmbientTranscript, currentContext, language]);
 
   // Fast word insertion into textarea
   const handleInsertWord = (chosenWord: string) => {
