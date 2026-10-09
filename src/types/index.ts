@@ -61,6 +61,7 @@ export interface SurveyFeedbackLog {
   primaryChallenge: 'Speed' | 'Missing Words' | 'Confusing Layout' | 'Noise Interference';
   dynamicFollowUpChoice: string;
   freeformNote?: string;
+  appliedAdjustment?: string;
 }
 
 export interface AppState {
@@ -76,4 +77,6 @@ export interface AppState {
   usageInteractions: Record<string, UsageInteraction>;
   surveyFeedbackLogs: SurveyFeedbackLog[];
   isFeedbackModalOpen: boolean;
+  activePhrases: Phrase[];
+  isLayoutOptimized: boolean;
 }

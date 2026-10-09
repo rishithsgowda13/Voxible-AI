@@ -8,8 +8,10 @@ import {
   DialogueMessage, 
   PainReport, 
   UsageInteraction,
-  SurveyFeedbackLog 
+  SurveyFeedbackLog,
+  Phrase 
 } from '../types';
+import { phrases as initialPhrases } from '../data/phrases';
 
 interface AppContextType {
   currentContext: HospitalContext;
@@ -44,6 +46,11 @@ interface AppContextType {
   setIsFeedbackModalOpen: (open: boolean) => void;
   surveyFeedbackLogs: SurveyFeedbackLog[];
   submitFeedbackLog: (log: Omit<SurveyFeedbackLog, 'id' | 'timestamp'>) => void;
+  // Dynamic App Modification Methods requested
+  activePhrases: Phrase[];
+  addCustomPhrase: (phraseText: string, context?: HospitalContext, glosses?: string[]) => void;
+  isLayoutOptimized: boolean;
+  triggerUILayoutAdjustment: (reason?: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -100,7 +107,8 @@ const initialSeedFeedback: SurveyFeedbackLog[] = [
     overallClarity: 'Yes',
     primaryChallenge: 'Speed',
     dynamicFollowUpChoice: 'Microphone speech-to-text processing delay',
-    freeformNote: 'Cloud transcription worked accurately once initiated.'
+    freeformNote: 'Cloud transcription worked accurately once initiated.',
+    appliedAdjustment: 'Dynamic priority ranking elevated'
   }
 ];
 
@@ -117,6 +125,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [usageInteractions, setUsageInteractions] = useState<Record<string, UsageInteraction>>(initialSeedUsage);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
   const [surveyFeedbackLogs, setSurveyFeedbackLogs] = useState<SurveyFeedbackLog[]>(initialSeedFeedback);
+  const [activePhrases, setActivePhrases] = useState<Phrase[]>(initialPhrases);
+  const [isLayoutOptimized, setIsLayoutOptimized] = useState(false);
   
   const [painReport, setPainReport] = useState<PainReport>({
     level: 4,
@@ -145,6 +155,55 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   ]);
 
+  // Dynamically append a new phrase into active storage and boost its frequency so it surfaces immediately
+  const addCustomPhrase = useCallback((phraseText: string, context?: HospitalContext, glosses?: string[]) => {
+    if (!phraseText || !phraseText.trim()) return;
+    const cleanText = phraseText.trim();
+    const activeCtx = context || currentContext;
+
+    const newPhrase: Phrase = {
+      id: 'custom-' + Date.now(),
+      text: cleanText,
+      context: activeCtx,
+      glosses: glosses || cleanText.toUpperCase().split(' ').slice(0, 4),
+      frequency: 25 // Set high initial frequency so it immediately floats to top slots
+    };
+
+    setActivePhrases(prev => [newPhrase, ...prev]);
+
+    // Also register in usage interactions with high count and immediate timestamp
+    setUsageInteractions(prev => ({
+      ...prev,
+      [cleanText]: {
+        phraseText: cleanText,
+        count: 20,
+        lastUsedTimestamp: Date.now(),
+        context: activeCtx,
+        glosses: newPhrase.glosses
+      }
+    }));
+  }, [currentContext]);
+
+  // Adjust layout / sorting weights dynamically when layout/speed challenges are reported
+  const triggerUILayoutAdjustment = useCallback((reason?: string) => {
+    setIsLayoutOptimized(true);
+
+    // Re-rank and promote emergency & urgent phrases to top priority
+    setUsageInteractions(prev => {
+      const updated = { ...prev };
+      Object.keys(updated).forEach(key => {
+        if (key.toLowerCase().includes('help') || key.toLowerCase().includes('pain') || key.toLowerCase().includes('assist')) {
+          updated[key] = {
+            ...updated[key],
+            count: updated[key].count + 15,
+            lastUsedTimestamp: Date.now()
+          };
+        }
+      });
+      return updated;
+    });
+  }, []);
+
   const trackPhraseUsage = useCallback((phraseText: string, context?: HospitalContext, glosses?: string[]) => {
     if (!phraseText || !phraseText.trim()) return;
     const cleanText = phraseText.trim();
@@ -171,6 +230,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const resetUsageMetrics = useCallback(() => {
     setUsageInteractions(initialSeedUsage);
+    setIsLayoutOptimized(false);
     try {
       localStorage.setItem('voxable_usage_metrics', JSON.stringify(initialSeedUsage));
     } catch (_) {}
@@ -280,7 +340,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       triggerFailureRecovery, setTriggerFailureRecovery,
       usageInteractions, trackPhraseUsage, resetUsageMetrics,
       isFeedbackModalOpen, setIsFeedbackModalOpen,
-      surveyFeedbackLogs, submitFeedbackLog
+      surveyFeedbackLogs, submitFeedbackLog,
+      activePhrases, addCustomPhrase,
+      isLayoutOptimized, triggerUILayoutAdjustment
     }}>
       {children}
     </AppContext.Provider>

@@ -11,7 +11,7 @@ import { BidirectionalHub } from '../../components/BidirectionalHub';
 import { HospitalPainMap } from '../../components/HospitalPainMap';
 import { GestureVisionPanel } from '../../components/GestureVisionPanel';
 import { AdaptivePhraseEngine } from '../../components/AdaptivePhraseEngine';
-import { AdaptiveFeedbackModal } from '../../components/AdaptiveFeedbackModal';
+import { AdaptiveFeedbackWidget } from '../../components/AdaptiveFeedbackWidget';
 import { useAppContext } from '../../context/AppContext';
 import { AlertCircle, PhoneCall, HeartHandshake, MessageSquarePlus } from 'lucide-react';
 
@@ -37,7 +37,7 @@ export default function PatientPage() {
   return (
     <>
       <AppHeader />
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-6 md:py-8 pb-24 md:pb-8">
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-6 md:py-8 pb-28 md:pb-12">
         <h1 className="sr-only">VoxAble AI Assistant</h1>
         
         {/* Context Environment Selector */}
@@ -91,7 +91,7 @@ export default function PatientPage() {
                   onClick={() => setIsFeedbackModalOpen(true)}
                   className="min-h-[44px] w-full py-2.5 px-3 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
                 >
-                  <span>Launch 2-Step Adaptive Survey</span>
+                  <span>Launch 3-Step Adaptive Survey</span>
                   <span className="text-[11px]">➔</span>
                 </button>
               </div>
@@ -137,8 +137,8 @@ export default function PatientPage() {
         </div>
       </main>
 
-      {/* Adaptive Micro-Survey Modal Component */}
-      <AdaptiveFeedbackModal />
+      {/* Floating Bottom-Right Adaptive Feedback Widget & 3-Step Modal */}
+      <AdaptiveFeedbackWidget />
 
       <MobileNavigation />
     </>
