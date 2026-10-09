@@ -80,15 +80,15 @@ export function QuickPhraseGrid() {
   const meta = contextMetadata[currentContext] || contextMetadata.general;
 
 
-  const handlePhraseSelect = (phraseText: string, glosses?: string[]) => {
-    setMessage(phraseText);
+  const handlePhraseSelect = (phraseText: string, displayText: string, glosses?: string[]) => {
+    setMessage(displayText);
 
-    playSynthesizedSpeech(phraseText);
+    playSynthesizedSpeech(displayText);
 
     addDialogueMessage({
       sender: 'user',
       senderLabel: `User (${currentContext.toUpperCase()})`,
-      text: phraseText,
+      text: displayText,
       glosses: glosses || ['QUICK', 'QUESTION'],
       confidence: 100
     });
@@ -138,7 +138,7 @@ export function QuickPhraseGrid() {
           return (
             <button
               key={phrase.id}
-              onClick={() => handlePhraseSelect(phrase.text, phrase.glosses)}
+              onClick={() => handlePhraseSelect(phrase.text, displayText, phrase.glosses)}
               className={`p-4 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between group active:scale-98 shadow-xs hover:shadow-md ${
                 largeAccessibilityMode ? 'min-h-[110px] p-5' : 'min-h-[96px]'
               } ${
@@ -187,16 +187,22 @@ export function QuickPhraseGrid() {
             + UNIVERSAL COMPANION QUESTIONS
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {universalPhrases.map((phrase) => (
-              <button
-                key={phrase.id}
-                onClick={() => handlePhraseSelect(phrase.text, phrase.glosses)}
-                className="p-3 bg-white hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300 rounded-xl text-left flex items-center justify-between transition-colors text-xs text-gray-700 shadow-xs"
-              >
-                <span className="font-semibold truncate pr-2">"{phrase.text}"</span>
-                <Volume2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              </button>
-            ))}
+            {universalPhrases.map((phrase) => {
+              let uniText = phrase.text;
+              if (language !== 'en' && phrase.translations && phrase.translations[language]) {
+                uniText = phrase.translations[language] as string;
+              }
+              return (
+                <button
+                  key={phrase.id}
+                  onClick={() => handlePhraseSelect(phrase.text, uniText, phrase.glosses)}
+                  className="p-3 bg-white hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300 rounded-xl text-left flex items-center justify-between transition-colors text-xs text-gray-700 shadow-xs"
+                >
+                  <span className="font-semibold truncate pr-2">"{uniText}"</span>
+                  <Volume2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
