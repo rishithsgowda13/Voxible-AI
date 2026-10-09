@@ -248,13 +248,13 @@ export function MessageEditor() {
         </div>
       </div>
       
-      {/* Large Comfortable Manual Typing Area */}
+      {/* Large Comfortable Manual Typing Area - Elongated */}
       <div className="p-5 flex-1 bg-white">
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Start typing your words... AI will predict and suggest completions in real-time."
-          className="w-full h-36 md:h-44 resize-none border-0 focus:ring-0 text-2xl md:text-3xl font-medium text-slate-900 placeholder-slate-300 p-0 bg-transparent leading-relaxed tracking-tight focus:outline-none"
+          className="w-full h-60 md:h-72 resize-none border-0 focus:ring-0 text-2xl md:text-3xl font-medium text-slate-900 placeholder-slate-300 p-0 bg-transparent leading-relaxed tracking-tight focus:outline-none"
           aria-label="Manual message composition area"
         />
       </div>
