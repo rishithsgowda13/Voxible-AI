@@ -3,6 +3,7 @@
 import { useAppContext } from '../context/AppContext';
 import { HospitalContext } from '../types';
 import { 
+  MessageSquare,
   Building2, 
   User, 
   UserPlus, 
@@ -23,6 +24,14 @@ interface EnvironmentNavOption {
 }
 
 const environments: EnvironmentNavOption[] = [
+  { 
+    id: 'conversation', 
+    label: 'Conversation', 
+    category: 'LIVE DIALOGUE',
+    tagline: 'Manual Typing & Nearby People Speech Hub', 
+    badgeCount: 2,
+    icon: <MessageSquare className="w-5 h-5" /> 
+  },
   { 
     id: 'reception', 
     label: 'Reception Desk', 
