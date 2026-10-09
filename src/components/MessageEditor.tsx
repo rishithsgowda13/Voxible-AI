@@ -205,25 +205,40 @@ export function MessageEditor() {
 
   return (
     <div className="bg-white rounded-3xl shadow-sm border border-emerald-200/90 overflow-hidden flex flex-col h-full transition-all duration-300">
-      {/* Header bar - Emerald Green Theme */}
-      <div className="bg-emerald-700 text-white px-5 py-3.5 flex justify-between items-center shadow-xs">
+      {/* Header bar - Emerald Green Theme with Top Speaker / Enter Button */}
+      <div className="bg-emerald-700 text-white px-4 sm:px-5 py-3 flex justify-between items-center shadow-xs">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
           <h3 className="font-extrabold text-sm tracking-wide text-white">Manual Text Composer</h3>
-          <span className="text-[10px] bg-emerald-800 text-emerald-100 border border-emerald-600 px-2.5 py-0.5 rounded-full font-semibold">
+          <span className="text-[10px] bg-emerald-800 text-emerald-100 border border-emerald-600 px-2 py-0.5 rounded-full font-semibold hidden sm:inline">
             Fast Predictive AI
           </span>
         </div>
-        {message && (
-          <button 
-            onClick={() => setMessage('')}
-            className="text-emerald-100 hover:text-white hover:bg-emerald-800/80 px-2 py-0.5 rounded-md transition-colors flex items-center gap-1 text-xs font-semibold"
-            aria-label="Clear manual text"
+
+        {/* Top Speaker / Enter & Action Controls */}
+        <div className="flex items-center gap-2">
+          {message && (
+            <button 
+              onClick={() => setMessage('')}
+              className="text-emerald-200 hover:text-white hover:bg-emerald-800/80 px-2 py-1 rounded-lg transition-colors flex items-center gap-1 text-xs font-semibold"
+              aria-label="Clear manual text"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Clear</span>
+            </button>
+          )}
+
+          {/* Primary Top Speak / Enter Button */}
+          <button
+            onClick={handleSpeakNow}
+            disabled={!message.trim()}
+            title="Speak out loud (Enter)"
+            className="px-4 py-1.5 bg-white hover:bg-emerald-50 text-emerald-900 disabled:opacity-40 rounded-xl flex items-center justify-center gap-1.5 font-black text-xs shadow-sm transition-all active:scale-95"
           >
-            <X className="w-3.5 h-3.5" />
-            <span>Clear</span>
+            <Volume2 className="w-4 h-4 text-emerald-700" />
+            <span>Speak / Enter</span>
           </button>
-        )}
+        </div>
       </div>
 
       {/* Real-time Sub-millisecond AI Word Prediction Suggestion Bar */}
@@ -253,37 +268,31 @@ export function MessageEditor() {
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Start typing your words... AI will predict and suggest completions in real-time."
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              handleSpeakNow();
+            }
+          }}
+          placeholder="Start typing your words (Press Enter to Speak)... AI predicts completions in real-time."
           className="w-full h-60 md:h-72 resize-none border-0 focus:ring-0 text-2xl md:text-3xl font-medium text-slate-900 placeholder-slate-300 p-0 bg-transparent leading-relaxed tracking-tight focus:outline-none"
           aria-label="Manual message composition area"
         />
       </div>
 
-      {/* Footer action bar */}
-      <div className="bg-emerald-50/50 p-4 flex flex-col sm:flex-row justify-between items-center gap-3 border-t border-emerald-100">
-        <div className="w-full sm:w-auto flex-1">
-          {message ? (
-            <p className="text-xs text-emerald-800 font-medium flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
-              <span>{message.trim().split(/\s+/).length} words ready for speech output</span>
-            </p>
-          ) : (
-            <p className="text-xs text-slate-500">
-              Type letters or tap predicted AI chips above to compose swiftly.
-            </p>
-          )}
-        </div>
-        
-        <div className="flex w-full sm:w-auto gap-2">
-          <button
-            onClick={handleSpeakNow}
-            disabled={!message.trim()}
-            className="w-full sm:w-auto px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white rounded-xl flex items-center justify-center gap-2 font-bold text-xs shadow-sm transition-all active:scale-95"
-          >
-            <Volume2 className="w-4 h-4" />
-            <span>Speak Out Loud</span>
-          </button>
-        </div>
+      {/* Footer status bar */}
+      <div className="bg-emerald-50/40 px-5 py-3 flex justify-between items-center border-t border-emerald-100 text-xs">
+        {message ? (
+          <p className="text-emerald-800 font-semibold flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
+            <span>{message.trim().split(/\s+/).length} words ready</span>
+            <span className="text-slate-400 font-normal">· Tap button above or press Enter to speak</span>
+          </p>
+        ) : (
+          <p className="text-slate-400">
+            Type words or tap AI prediction chips above.
+          </p>
+        )}
       </div>
     </div>
   );
