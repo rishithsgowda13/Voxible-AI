@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Settings, Info, HeartPulse, MessageSquarePlus } from 'lucide-react';
+import { Settings, Info, HeartPulse, MessageSquarePlus, Globe } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { Language } from '../types';
 
 export function AppHeader() {
   const pathname = usePathname();
-  const { setIsFeedbackModalOpen } = useAppContext();
+  const { setIsFeedbackModalOpen, language, setLanguage } = useAppContext();
 
   return (
     <header className="bg-emerald-800 text-white border-b border-emerald-900 shadow-md sticky top-0 z-30">
@@ -24,7 +25,24 @@ export function AppHeader() {
           </div>
         </Link>
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Quick Multilingual Language Switcher */}
+          <div className="flex items-center bg-emerald-900/80 border border-emerald-700 rounded-xl px-2.5 py-1 text-xs gap-1.5 shadow-2xs">
+            <Globe className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as Language)}
+              aria-label="Select voice and text language"
+              className="bg-transparent text-emerald-100 font-bold focus:outline-none cursor-pointer text-xs"
+            >
+              <option value="en" className="bg-slate-900 text-white">English (EN)</option>
+              <option value="hi" className="bg-slate-900 text-white">हिन्दी (Hindi)</option>
+              <option value="kn" className="bg-slate-900 text-white">ಕನ್ನಡ (Kannada)</option>
+              <option value="es" className="bg-slate-900 text-white">Español (ES)</option>
+              <option value="te" className="bg-slate-900 text-white">తెలుగు (Telugu)</option>
+            </select>
+          </div>
+
           <nav className="hidden md:flex items-center gap-1.5">
             <NavLink href="/patient" current={pathname === '/patient'}>Assistant</NavLink>
             <NavLink href="/settings" current={pathname === '/settings'} icon={<Settings className="w-4 h-4" />}>Settings</NavLink>
@@ -35,7 +53,7 @@ export function AppHeader() {
           <button
             onClick={() => setIsFeedbackModalOpen(true)}
             aria-label="Open AI Adaptive Micro-Survey Feedback"
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-extrabold flex items-center gap-2 transition-all active:scale-95 shadow-sm border border-emerald-200 focus-visible:outline-white"
+            className="min-h-[38px] px-3 sm:px-4 py-1.5 rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-extrabold flex items-center gap-2 transition-all active:scale-95 shadow-sm border border-emerald-200 focus-visible:outline-white"
           >
             <MessageSquarePlus className="w-4 h-4 text-emerald-700" />
             <span className="hidden sm:inline">Feedback</span>
