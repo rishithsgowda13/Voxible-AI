@@ -131,7 +131,7 @@ export function AdaptivePhraseEngine() {
       </div>
 
       {/* Dynamic Animated Chips Grid (Expands in large accessibility mode) */}
-      <div className="flex flex-wrap gap-2.5" role="list">
+      <div className="flex flex-col gap-2.5" role="list">
         {rankedPhrases.map((phrase, idx) => {
           const isAiGen = phrase.isAiGenerated;
 
@@ -140,31 +140,33 @@ export function AdaptivePhraseEngine() {
               key={phrase.text}
               onClick={() => handleSelectPhrase(phrase.text, phrase.glosses)}
               aria-label={`Priority option #${idx + 1}: ${phrase.text}. Tap to speak.`}
-              className={`group transition-all duration-300 transform hover:-translate-y-0.5 shadow-2xs hover:shadow-md flex items-center gap-2.5 font-semibold focus-visible:outline-teal-500 active:scale-98 ${
+              className={`group transition-all duration-300 transform hover:-translate-y-0.5 shadow-2xs hover:shadow-md flex items-center justify-between gap-2.5 font-semibold focus-visible:outline-emerald-600 active:scale-98 w-full text-left ${
                 largeAccessibilityMode
                   ? 'min-h-[58px] px-5 py-3 rounded-2xl text-base'
-                  : 'min-h-[48px] px-3.5 py-2 rounded-xl text-xs md:text-sm'
+                  : 'min-h-[46px] px-3.5 py-2.5 rounded-xl text-xs md:text-sm'
               } ${
                 isAiGen
                   ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white border-2 border-emerald-400 ring-2 ring-emerald-300 shadow-sm'
-                  : 'bg-white hover:bg-teal-700 text-slate-800 hover:text-white border border-teal-200 hover:border-teal-700'
+                  : 'bg-white hover:bg-emerald-700 text-slate-800 hover:text-white border border-emerald-200/80 hover:border-emerald-700'
               }`}
             >
-              <span className={`w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 ${
-                isAiGen ? 'bg-white text-emerald-800' : 'bg-teal-100 text-teal-800 group-hover:bg-white group-hover:text-teal-800'
-              }`}>
-                #{idx + 1}
-              </span>
-
-              <span className="text-left tracking-tight">
-                {phrase.text}
-              </span>
-
-              {isAiGen && (
-                <span className="text-[9px] bg-white text-emerald-800 font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider font-mono">
-                  AI
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <span className={`w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 ${
+                  isAiGen ? 'bg-white text-emerald-800' : 'bg-emerald-100 text-emerald-800 group-hover:bg-white group-hover:text-emerald-800'
+                }`}>
+                  #{idx + 1}
                 </span>
-              )}
+
+                <span className="truncate tracking-tight flex-1">
+                  {phrase.text}
+                </span>
+
+                {isAiGen && (
+                  <span className="text-[9px] bg-white text-emerald-800 font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider font-mono shrink-0">
+                    AI
+                  </span>
+                )}
+              </div>
 
               <Volume2 className="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 shrink-0 transition-opacity" />
             </button>
