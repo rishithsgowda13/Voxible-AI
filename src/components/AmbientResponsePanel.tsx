@@ -23,6 +23,7 @@ export function AmbientResponsePanel() {
     toggleAmbientListening, 
     liveAmbientTranscript,
     ambientError,
+    playSynthesizedSpeech,
     currentContext
   } = useAppContext();
 
@@ -98,10 +99,7 @@ export function AmbientResponsePanel() {
   }, [latestPartnerMessage, liveAmbientTranscript]);
 
   const handleSendQuickReply = (replyText: string, gloss: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(replyText));
-    }
+    playSynthesizedSpeech(replyText);
 
     addDialogueMessage({
       sender: 'user',
@@ -178,37 +176,50 @@ export function AmbientResponsePanel() {
             )}
           </div>
 
-          {/* Active Listening Waveform or Speech Bubble */}
-          <div className="min-h-[96px] bg-white rounded-2xl p-4 border border-emerald-100 shadow-2xs flex flex-col justify-center">
-            {liveAmbientTranscript ? (
-              <div className="flex items-start gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping mt-1 shrink-0"></span>
-                <p className="text-base md:text-lg font-medium text-emerald-950 italic">
-                  "{liveAmbientTranscript}..."
+          {/* Live Dynamic Dialogue Exchange (Incoming Spoken Speech & User Output) */}
+          <div className="bg-slate-50/80 rounded-2xl p-3.5 border border-emerald-100 shadow-2xs max-h-[170px] overflow-y-auto flex flex-col gap-2.5">
+            {dialogueHistory.slice(-5).map((item) => (
+              <div 
+                key={item.id}
+                className={`p-2.5 rounded-xl text-xs flex flex-col gap-1 transition-all ${
+                  item.sender === 'partner'
+                    ? 'bg-white border border-emerald-200 text-slate-900 shadow-2xs self-start max-w-[92%]'
+                    : 'bg-emerald-700 text-white shadow-2xs self-end max-w-[92%]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3 text-[10px] font-bold opacity-75">
+                  <span className="flex items-center gap-1">
+                    {item.sender === 'partner' ? '🗣️ Other Person' : '👤 You'}
+                  </span>
+                  <span>{item.timestamp}</span>
+                </div>
+                <p className="font-semibold text-xs leading-relaxed">
+                  "{item.text}"
                 </p>
-              </div>
-            ) : latestPartnerMessage ? (
-              <div>
-                <p className="text-base md:text-lg font-bold text-slate-800 leading-snug">
-                  "{latestPartnerMessage.text}"
-                </p>
-                {latestPartnerMessage.glosses && latestPartnerMessage.glosses.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    <span className="text-[9px] font-bold text-emerald-700 uppercase self-center mr-1 font-mono">ASL Sign:</span>
-                    {latestPartnerMessage.glosses.map((g, idx) => (
-                      <span key={idx} className="text-[10px] font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold">
+                {item.glosses && item.glosses.length > 0 && item.sender === 'partner' && (
+                  <div className="flex flex-wrap gap-1 mt-0.5 pt-1 border-t border-slate-100">
+                    <span className="text-[8px] font-mono font-bold text-emerald-800">ASL:</span>
+                    {item.glosses.map((g, idx) => (
+                      <span key={idx} className="text-[9px] font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 px-1 py-0.2 rounded font-semibold">
                         [{g}]
                       </span>
                     ))}
                   </div>
                 )}
               </div>
-            ) : (
-              <div className="flex items-center gap-3 text-slate-400">
-                <Mic className="w-5 h-5 text-emerald-600 animate-pulse" />
-                <span className="text-sm">
-                  Microphone is active. Speak near the device to see live transcription...
-                </span>
+            ))}
+
+            {liveAmbientTranscript && (
+              <div className="bg-emerald-100/70 border border-emerald-300 p-2.5 rounded-xl text-xs text-emerald-950 flex items-center gap-2 animate-pulse self-start max-w-[92%]">
+                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
+                <span className="font-medium italic">"{liveAmbientTranscript}..."</span>
+              </div>
+            )}
+
+            {dialogueHistory.length === 0 && !liveAmbientTranscript && (
+              <div className="flex items-center justify-center py-6 text-slate-400 gap-2 text-xs">
+                <Mic className="w-4 h-4 text-emerald-600 animate-pulse" />
+                <span>Microphone active. Waiting for someone to speak nearby...</span>
               </div>
             )}
           </div>
