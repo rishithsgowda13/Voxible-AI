@@ -1,6 +1,6 @@
 import { AppHeader } from '../../components/AppHeader';
 import { MobileNavigation } from '../../components/MobileNavigation';
-import { Shield, Lock, Info, Activity } from 'lucide-react';
+import { Shield, Lock, Info, Activity, Sparkles, HeartPulse } from 'lucide-react';
 
 export default function AboutPage() {
   return (
@@ -8,73 +8,70 @@ export default function AboutPage() {
       <AppHeader />
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-8 pb-24 md:pb-8">
         <div className="flex flex-col items-center text-center mb-10">
-          <div className="bg-teal-100 p-4 rounded-2xl mb-4">
-            <Activity className="w-10 h-10 text-teal-700" />
+          <div className="bg-gradient-to-tr from-teal-600 to-cyan-500 p-4 rounded-2xl mb-4 text-white shadow-md">
+            <HeartPulse className="w-10 h-10" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">CareBridge AI</h1>
-          <p className="text-lg text-gray-600 max-w-md">
-            Context-Aware Healthcare Communication Assistant MVP
+          <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-2">
+            VoxAble <span className="text-teal-600">AI</span>
+          </h1>
+          <p className="text-base md:text-lg text-slate-600 max-w-md font-medium">
+            Online AI-Assisted Adaptive Communication Platform for Speech & Hearing Accessibility
           </p>
         </div>
 
         <div className="space-y-6">
-          <section className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+          <section className="bg-white p-6 md:p-8 rounded-2xl shadow-xs border border-slate-200">
             <div className="flex items-center gap-3 mb-4">
-              <div className="bg-blue-50 p-2 rounded-lg">
-                <Info className="w-5 h-5 text-blue-600" />
+              <div className="bg-teal-50 p-2 rounded-lg text-teal-600">
+                <Sparkles className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-bold text-gray-800">About This Prototype</h2>
+              <h2 className="text-xl font-bold text-slate-900">About VoxAble AI</h2>
             </div>
-            <div className="space-y-4 text-gray-600 leading-relaxed">
+            <div className="space-y-4 text-slate-600 leading-relaxed text-sm md:text-base">
               <p>
-                CareBridge AI is designed to address communication barriers experienced by people with speech difficulties, deaf or hard-of-hearing individuals, and patients who struggle to communicate with healthcare professionals.
+                <strong>VoxAble AI</strong> is engineered to eliminate communication barriers experienced by Deaf, Hard of Hearing (HoH), and non-speaking individuals (cerebral palsy, post-stroke aphasia, dysarthria, and post-operative patients).
               </p>
               <p>
-                This application explores a context-aware communication experience specifically designed around hospital interactions, integrating multiple alternative communication methods (Speech-to-Text, Text-to-Speech, and AAC phrase cards).
+                By moving away from static offline phrasebooks to an online, bidirectional cloud architecture, VoxAble AI combines noise-tolerant speech recognition, visual ASL sign glossing, MediaPipe computer vision gesture tracking, and a self-adapting personalization engine that learns user interaction habits.
               </p>
             </div>
           </section>
 
-          <section className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-orange-100">
+          <section className="bg-white p-6 md:p-8 rounded-2xl shadow-xs border border-amber-200">
             <div className="flex items-center gap-3 mb-4">
-              <div className="bg-orange-50 p-2 rounded-lg">
-                <Shield className="w-5 h-5 text-orange-600" />
+              <div className="bg-amber-50 p-2 rounded-lg text-amber-600">
+                <Shield className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-bold text-gray-800">Safety Warning</h2>
+              <h2 className="text-xl font-bold text-slate-900">Safety & Governance Boundaries</h2>
             </div>
-            <div className="space-y-4 text-gray-600 leading-relaxed">
-              <p className="font-medium text-orange-800">
-                This is a non-clinical demonstration application (MVP).
+            <div className="space-y-4 text-slate-600 leading-relaxed text-sm md:text-base">
+              <p className="font-semibold text-amber-900">
+                VoxAble AI is strictly a non-clinical assistive communication bridge:
               </p>
-              <ul className="list-disc pl-5 space-y-2">
-                <li>Do not use this application for actual medical emergencies.</li>
-                <li>The application does not contact emergency services automatically.</li>
-                <li>Do not make diagnostic, treatment, or clinical recovery decisions based on this app.</li>
-                <li>Critical messages should always be confirmed verbally or through official channels with healthcare staff.</li>
+              <ul className="list-disc pl-5 space-y-2 text-slate-600 text-sm">
+                <li>Does not diagnose medical conditions or prescribe medications.</li>
+                <li>Does not replace certified speech-language pathologists, interpreters, or emergency triage staff.</li>
+                <li>Emergency broadcast features are communication signals designed to assist human-to-human clarity.</li>
               </ul>
             </div>
           </section>
 
-          <section className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+          <section className="bg-white p-6 md:p-8 rounded-2xl shadow-xs border border-slate-200">
             <div className="flex items-center gap-3 mb-4">
-              <div className="bg-purple-50 p-2 rounded-lg">
-                <Lock className="w-5 h-5 text-purple-600" />
+              <div className="bg-purple-50 p-2 rounded-lg text-purple-600">
+                <Lock className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-bold text-gray-800">Privacy & Data Handling</h2>
+              <h2 className="text-xl font-bold text-slate-900">Privacy & Data Telemetry</h2>
             </div>
-            <div className="space-y-4 text-gray-600 leading-relaxed">
+            <div className="space-y-4 text-slate-600 leading-relaxed text-sm md:text-base">
               <p>
-                We respect your privacy. As a demonstration prototype:
+                We prioritize user agency and client-side data sovereignty:
               </p>
-              <ul className="list-disc pl-5 space-y-2">
-                <li>We do not request, process, or store real patient medical records.</li>
-                <li>We do not persist sensitive message contents across sessions.</li>
-                <li>No patient messages are sent to third-party APIs beyond the browser's native speech recognition service.</li>
-                <li>The "Healthcare Professional View" is a local simulation. No messages are actually transmitted over a network or saved to any hospital system.</li>
+              <ul className="list-disc pl-5 space-y-2 text-slate-600 text-sm">
+                <li>Usage logs and frequency weights are stored securely on the user's client device.</li>
+                <li>No patient health information (PHI) is sold or transmitted to unauthorized third-party trackers.</li>
+                <li>The Healthcare Partner View is a dual-perspective bridge that respects bidirectional privacy.</li>
               </ul>
-              <p className="text-sm mt-4 italic text-gray-500">
-                Note: Browser speech services (like Google Speech-to-Text via Chrome) may process audio differently depending on your browser and operating system provider.
-              </p>
             </div>
           </section>
         </div>

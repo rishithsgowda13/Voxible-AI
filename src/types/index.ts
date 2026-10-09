@@ -27,6 +27,7 @@ export interface Phrase {
   translations?: Partial<Record<Language, string>>;
   glosses?: string[];
   frequency?: number;
+  isAiGenerated?: boolean;
 }
 
 export interface DialogueMessage {
@@ -52,6 +53,7 @@ export interface UsageInteraction {
   lastUsedTimestamp: number;
   context: HospitalContext;
   glosses?: string[];
+  isAiGenerated?: boolean;
 }
 
 export interface SurveyFeedbackLog {
@@ -79,4 +81,7 @@ export interface AppState {
   isFeedbackModalOpen: boolean;
   activePhrases: Phrase[];
   isLayoutOptimized: boolean;
+  isLayoutFlattened: boolean;
+  largeAccessibilityMode: boolean;
+  isOtaUpdating: boolean;
 }

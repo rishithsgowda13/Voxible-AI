@@ -46,11 +46,16 @@ interface AppContextType {
   setIsFeedbackModalOpen: (open: boolean) => void;
   surveyFeedbackLogs: SurveyFeedbackLog[];
   submitFeedbackLog: (log: Omit<SurveyFeedbackLog, 'id' | 'timestamp'>) => void;
-  // Dynamic App Modification Methods requested
+  // Dynamic App Modification Methods & OTA update simulation
   activePhrases: Phrase[];
   addCustomPhrase: (phraseText: string, context?: HospitalContext, glosses?: string[]) => void;
   isLayoutOptimized: boolean;
+  isLayoutFlattened: boolean;
+  largeAccessibilityMode: boolean;
+  isOtaUpdating: boolean;
+  setIsOtaUpdating: (updating: boolean) => void;
   triggerUILayoutAdjustment: (reason?: string) => void;
+  applyOtaUpdate: (scenario: 'Missing Words' | 'Speed' | 'Confusing Layout' | 'Noise Interference', customInput?: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -127,6 +132,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [surveyFeedbackLogs, setSurveyFeedbackLogs] = useState<SurveyFeedbackLog[]>(initialSeedFeedback);
   const [activePhrases, setActivePhrases] = useState<Phrase[]>(initialPhrases);
   const [isLayoutOptimized, setIsLayoutOptimized] = useState(false);
+  const [isLayoutFlattened, setIsLayoutFlattened] = useState(false);
+  const [largeAccessibilityMode, setLargeAccessibilityMode] = useState(false);
+  const [isOtaUpdating, setIsOtaUpdating] = useState(false);
   
   const [painReport, setPainReport] = useState<PainReport>({
     level: 4,
@@ -155,7 +163,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   ]);
 
-  // Dynamically append a new phrase into active storage and boost its frequency so it surfaces immediately
+  // Dynamically append custom phrase
   const addCustomPhrase = useCallback((phraseText: string, context?: HospitalContext, glosses?: string[]) => {
     if (!phraseText || !phraseText.trim()) return;
     const cleanText = phraseText.trim();
@@ -166,29 +174,109 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       text: cleanText,
       context: activeCtx,
       glosses: glosses || cleanText.toUpperCase().split(' ').slice(0, 4),
-      frequency: 25 // Set high initial frequency so it immediately floats to top slots
+      frequency: 45, // Set very high so it ranks #1 immediately
+      isAiGenerated: true
     };
 
     setActivePhrases(prev => [newPhrase, ...prev]);
 
-    // Also register in usage interactions with high count and immediate timestamp
     setUsageInteractions(prev => ({
       ...prev,
       [cleanText]: {
         phraseText: cleanText,
-        count: 20,
+        count: 35,
         lastUsedTimestamp: Date.now(),
         context: activeCtx,
-        glosses: newPhrase.glosses
+        glosses: newPhrase.glosses,
+        isAiGenerated: true
       }
     }));
   }, [currentContext]);
 
-  // Adjust layout / sorting weights dynamically when layout/speed challenges are reported
+  // Execute Live OTA State Changes
+  const applyOtaUpdate = useCallback((scenario: 'Missing Words' | 'Speed' | 'Confusing Layout' | 'Noise Interference', customInput?: string) => {
+    if (scenario === 'Missing Words') {
+      // Scenario A: Inject 3 new distinct, highlighted AI Generated medical/clinical phrases to absolute top
+      const baseCustom = customInput && customInput.trim() ? customInput.trim() : 'Please check my insulin levels now';
+      
+      const aiGeneratedPhrases: Phrase[] = [
+        {
+          id: 'ai-gen-1-' + Date.now(),
+          text: baseCustom,
+          context: currentContext,
+          glosses: ['INSULIN', 'CHECK', 'LEVEL', 'NOW'],
+          frequency: 60,
+          isAiGenerated: true
+        },
+        {
+          id: 'ai-gen-2-' + Date.now(),
+          text: 'I am experiencing sudden radiating pain in my arm.',
+          context: currentContext,
+          glosses: ['PAIN', 'ARM', 'RADIATE', 'URGENT'],
+          frequency: 55,
+          isAiGenerated: true
+        },
+        {
+          id: 'ai-gen-3-' + Date.now(),
+          text: 'Please adjust my oxygen flow / monitor alarm.',
+          context: currentContext,
+          glosses: ['OXYGEN', 'BREATHE', 'ALARM', 'HELP'],
+          frequency: 50,
+          isAiGenerated: true
+        }
+      ];
+
+      // Prepend to active phrases
+      setActivePhrases(prev => [...aiGeneratedPhrases, ...prev]);
+
+      // Boost into usage interactions for the top floating container
+      setUsageInteractions(prev => {
+        const next = { ...prev };
+        aiGeneratedPhrases.forEach((p, idx) => {
+          next[p.text] = {
+            phraseText: p.text,
+            count: 40 - (idx * 5),
+            lastUsedTimestamp: Date.now() + (idx * 10),
+            context: currentContext,
+            glosses: p.glosses,
+            isAiGenerated: true
+          };
+        });
+        return next;
+      });
+
+      setIsLayoutOptimized(true);
+    } else {
+      // Scenario B: Layout / Speed / Noise
+      // Physically increase button sizes, activate large accessibility mode, and flatten grids
+      setIsLayoutFlattened(true);
+      setLargeAccessibilityMode(true);
+      setIsLayoutOptimized(true);
+      setTextSize('large');
+
+      // Re-rank critical urgent phrases
+      setUsageInteractions(prev => {
+        const next = { ...prev };
+        Object.keys(next).forEach(key => {
+          if (key.toLowerCase().includes('help') || key.toLowerCase().includes('pain') || key.toLowerCase().includes('water')) {
+            next[key] = {
+              ...next[key],
+              count: next[key].count + 25,
+              lastUsedTimestamp: Date.now()
+            };
+          }
+        });
+        return next;
+      });
+    }
+  }, [currentContext, setTextSize]);
+
+  // Adjust layout / sorting weights dynamically
   const triggerUILayoutAdjustment = useCallback((reason?: string) => {
     setIsLayoutOptimized(true);
+    setIsLayoutFlattened(true);
+    setLargeAccessibilityMode(true);
 
-    // Re-rank and promote emergency & urgent phrases to top priority
     setUsageInteractions(prev => {
       const updated = { ...prev };
       Object.keys(updated).forEach(key => {
@@ -216,7 +304,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         count: existing ? existing.count + 1 : 1,
         lastUsedTimestamp: Date.now(),
         context: activeCtx,
-        glosses: glosses || existing?.glosses
+        glosses: glosses || existing?.glosses,
+        isAiGenerated: existing?.isAiGenerated
       };
       const nextState = { ...prev, [cleanText]: updated };
       
@@ -231,6 +320,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const resetUsageMetrics = useCallback(() => {
     setUsageInteractions(initialSeedUsage);
     setIsLayoutOptimized(false);
+    setIsLayoutFlattened(false);
+    setLargeAccessibilityMode(false);
+    setActivePhrases(initialPhrases);
     try {
       localStorage.setItem('voxable_usage_metrics', JSON.stringify(initialSeedUsage));
     } catch (_) {}
@@ -315,7 +407,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.classList.remove('high-contrast');
       }
       
-      if (textSize === 'large') {
+      if (textSize === 'large' || largeAccessibilityMode) {
         document.documentElement.style.fontSize = '18px';
       } else if (textSize === 'xlarge') {
         document.documentElement.style.fontSize = '20px';
@@ -323,7 +415,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.style.fontSize = '16px';
       }
     } catch (_) {}
-  }, [language, highContrast, textSize, reducedMotion]);
+  }, [language, highContrast, textSize, reducedMotion, largeAccessibilityMode]);
 
   return (
     <AppContext.Provider value={{
@@ -342,7 +434,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       isFeedbackModalOpen, setIsFeedbackModalOpen,
       surveyFeedbackLogs, submitFeedbackLog,
       activePhrases, addCustomPhrase,
-      isLayoutOptimized, triggerUILayoutAdjustment
+      isLayoutOptimized, triggerUILayoutAdjustment,
+      isLayoutFlattened, largeAccessibilityMode,
+      isOtaUpdating, setIsOtaUpdating, applyOtaUpdate
     }}>
       {children}
     </AppContext.Provider>

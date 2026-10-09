@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { SurveyFeedbackLog } from '../types';
+import { AIUpdateOverlay } from './AIUpdateOverlay';
 import { 
   X, 
   Sparkles, 
@@ -11,9 +12,9 @@ import {
   Send, 
   MessageSquarePlus, 
   BarChart3, 
-  Sliders, 
   PlusCircle, 
-  Zap 
+  Zap,
+  Cpu
 } from 'lucide-react';
 
 export function AdaptiveFeedbackWidget() {
@@ -22,21 +23,20 @@ export function AdaptiveFeedbackWidget() {
     setIsFeedbackModalOpen, 
     surveyFeedbackLogs, 
     submitFeedbackLog,
-    addCustomPhrase,
-    triggerUILayoutAdjustment,
-    currentContext
+    applyOtaUpdate,
+    isOtaUpdating,
+    setIsOtaUpdating
   } = useAppContext();
 
-  // 3-step state: 1 = Baseline, 2 = Dynamic Follow-up, 3 = Confirmation & Live Adaptation Result
+  // Multi-step modal state
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
   const [overallClarity, setOverallClarity] = useState<'Yes' | 'Partially' | 'No'>('Yes');
-  const [primaryChallenge, setPrimaryChallenge] = useState<SurveyFeedbackLog['primaryChallenge']>('Speed');
+  const [primaryChallenge, setPrimaryChallenge] = useState<SurveyFeedbackLog['primaryChallenge']>('Missing Words');
   const [dynamicFollowUpChoice, setDynamicFollowUpChoice] = useState<string>('');
   const [customPhraseInput, setCustomPhraseInput] = useState<string>('');
   const [appliedModificationNote, setAppliedModificationNote] = useState<string>('');
   const [showTelemetryReview, setShowTelemetryReview] = useState<boolean>(false);
 
-  // Dynamic follow-up options generated conditionally based on Q2 challenge selection
   const getFollowUpOptions = () => {
     switch (primaryChallenge) {
       case 'Speed':
@@ -48,7 +48,7 @@ export function AdaptiveFeedbackWidget() {
             "Time spent locating specific phrase buttons",
             "Camera sign landmark recognition latency"
           ],
-          actionLabel: "Optimize layout & surface urgent shortcuts"
+          actionLabel: "Re-rank & flatten priority layout"
         };
       case 'Missing Words':
         return {
@@ -59,7 +59,7 @@ export function AdaptiveFeedbackWidget() {
             "Academic lecture & STEM formulas / terms",
             "Personal social greetings & family names"
           ],
-          actionLabel: "Inject custom vocabulary directly into active board"
+          actionLabel: "Synthesize 3 new AI-generated phrases to top of board"
         };
       case 'Confusing Layout':
         return {
@@ -70,7 +70,7 @@ export function AdaptiveFeedbackWidget() {
             "Contrast was difficult to read in bright hospital room",
             "Could not easily switch between patient & partner views"
           ],
-          actionLabel: "Flatten grid & expand touch targets"
+          actionLabel: "Enlarge all touch targets (Accessibility Mode)"
         };
       case 'Noise Interference':
         return {
@@ -81,7 +81,7 @@ export function AdaptiveFeedbackWidget() {
             "Facial masks or physical barrier muffling the speaker",
             "Low ambient lighting degrading sign camera tracking"
           ],
-          actionLabel: "Lower AI fallback threshold to trigger recovery earlier"
+          actionLabel: "Lower fallback confidence threshold to 65%"
         };
       default:
         return { question: "Please specify details:", options: [], actionLabel: "Apply adjustment" };
@@ -97,35 +97,39 @@ export function AdaptiveFeedbackWidget() {
     setCurrentStep(2);
   };
 
-  const handleFinalSubmit = (e: React.FormEvent) => {
+  // Trigger simulated Over-The-Air (OTA) update
+  const handleInitiateOTA = (e: React.FormEvent) => {
     e.preventDefault();
 
-    let modNote = 'Telemetry recorded';
-
-    // Apply Live Modification to Codebase State based on user survey:
-    if (primaryChallenge === 'Missing Words' && customPhraseInput.trim()) {
-      addCustomPhrase(customPhraseInput.trim(), currentContext);
-      modNote = `Injected new phrase "${customPhraseInput.trim()}" into priority dashboard!`;
-    } else if (primaryChallenge === 'Speed' || primaryChallenge === 'Confusing Layout') {
-      triggerUILayoutAdjustment(primaryChallenge);
-      modNote = 'Dynamic priority layout re-ranked: Core urgent phrases promoted to top tier!';
-    } else if (primaryChallenge === 'Noise Interference') {
-      triggerUILayoutAdjustment('Noise Resilience');
-      modNote = 'Acoustic fallback threshold adapted for high ambient noise!';
+    let note = '';
+    if (primaryChallenge === 'Missing Words') {
+      note = `Injected 3 new custom AI medical phrases including "${customPhraseInput.trim() || 'Insulin Check'}" to top priority!`;
+    } else {
+      note = `Applied layout flattening & enlarged accessibility touch targets (WCAG AAA+ scaled).`;
     }
+    setAppliedModificationNote(note);
 
-    setAppliedModificationNote(modNote);
-
-    // Submit telemetry
     submitFeedbackLog({
       overallClarity,
       primaryChallenge,
       dynamicFollowUpChoice: dynamicFollowUpChoice || followUpData.options[0] || 'General feedback',
       freeformNote: customPhraseInput.trim() || undefined,
-      appliedAdjustment: modNote
+      appliedAdjustment: note
     });
 
+    // Close the survey modal and open the full-screen AI OTA Update overlay
+    setIsFeedbackModalOpen(false);
+    setIsOtaUpdating(true);
+  };
+
+  // Called when AIUpdateOverlay reaches 100%
+  const handleOtaComplete = () => {
+    setIsOtaUpdating(false);
+    // Execute live live state transformation in AppContext
+    applyOtaUpdate(primaryChallenge, customPhraseInput);
+    // Reopen modal at step 3 to present telemetry success report
     setCurrentStep(3);
+    setIsFeedbackModalOpen(true);
   };
 
   const handleClose = () => {
@@ -150,6 +154,15 @@ export function AdaptiveFeedbackWidget() {
         <MessageSquarePlus className="w-5 h-5" aria-hidden="true" />
         <span className="text-xs font-bold tracking-wide pr-1">Survey AI</span>
       </button>
+
+      {/* Full-Screen AI Over-The-Air Update Overlay Simulation */}
+      {isOtaUpdating && (
+        <AIUpdateOverlay
+          scenario={primaryChallenge}
+          customPhrase={customPhraseInput}
+          onComplete={handleOtaComplete}
+        />
+      )}
 
       {/* Modal Overlay */}
       {isFeedbackModalOpen && (
@@ -223,7 +236,7 @@ export function AdaptiveFeedbackWidget() {
                       What was the main challenge encountered?
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {(['Speed', 'Missing Words', 'Confusing Layout', 'Noise Interference'] as const).map((challenge) => (
+                      {(['Missing Words', 'Speed', 'Confusing Layout', 'Noise Interference'] as const).map((challenge) => (
                         <button
                           key={challenge}
                           type="button"
@@ -259,7 +272,7 @@ export function AdaptiveFeedbackWidget() {
 
               {/* STEP 2: AI Dynamic Follow-up & Instant Custom Vocabulary Injection */}
               {currentStep === 2 && (
-                <form onSubmit={handleFinalSubmit} className="flex flex-col gap-5">
+                <form onSubmit={handleInitiateOTA} className="flex flex-col gap-5">
                   <div className="bg-purple-50 border border-purple-200 p-3.5 rounded-xl flex items-center justify-between">
                     <div>
                       <span className="text-purple-700 text-xs font-bold uppercase tracking-wider block">AI Branching Diagnostic:</span>
@@ -267,8 +280,8 @@ export function AdaptiveFeedbackWidget() {
                         Addressing: "{primaryChallenge}"
                       </span>
                     </div>
-                    <span className="text-[10px] bg-purple-200 text-purple-900 px-2 py-0.5 rounded font-mono">
-                      Auto-Adapting
+                    <span className="text-[10px] bg-purple-200 text-purple-900 px-2 py-0.5 rounded font-mono font-bold">
+                      OTA Ready
                     </span>
                   </div>
 
@@ -303,12 +316,12 @@ export function AdaptiveFeedbackWidget() {
                     </div>
                   </div>
 
-                  {/* If Missing Words selected, prompt user to inject the phrase immediately */}
+                  {/* If Missing Words selected, prompt user for target phrase */}
                   {primaryChallenge === 'Missing Words' ? (
                     <div className="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl flex flex-col gap-2">
                       <label className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
                         <PlusCircle className="w-4 h-4 text-emerald-600" />
-                        <span>Add Missing Phrase Instantly to Dashboard:</span>
+                        <span>Specify Missing Vocabulary / Term:</span>
                       </label>
                       <input
                         type="text"
@@ -317,22 +330,14 @@ export function AdaptiveFeedbackWidget() {
                         placeholder="e.g., 'Please check my insulin levels now'..."
                         className="w-full px-3.5 py-2.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-emerald-600 text-slate-900 font-medium"
                       />
-                      <span className="text-[10px] text-emerald-700">
-                        ✦ Submitting will inject this phrase directly into your top priority bar!
+                      <span className="text-[10px] text-emerald-700 font-medium">
+                        ✦ OTA engine will synthesize 3 tailored clinical expressions to the top of the interface!
                       </span>
                     </div>
                   ) : (
-                    <div>
-                      <label className="block text-xs font-bold text-slate-600 mb-1">
-                        Optional Clinical Notes:
-                      </label>
-                      <input
-                        type="text"
-                        value={customPhraseInput}
-                        onChange={(e) => setCustomPhraseInput(e.target.value)}
-                        placeholder="Additional observation or environmental detail..."
-                        className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-teal-500"
-                      />
+                    <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs text-slate-600 flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-amber-500 shrink-0" />
+                      <span>OTA update will immediately enlarge dashboard buttons and flatten menu trees.</span>
                     </div>
                   )}
 
@@ -346,10 +351,10 @@ export function AdaptiveFeedbackWidget() {
                     </button>
                     <button
                       type="submit"
-                      className="flex-1 min-h-[48px] py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all"
+                      className="flex-1 min-h-[48px] py-3 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md transition-all active:scale-98"
                     >
-                      <Send className="w-4 h-4" />
-                      <span>Submit & Apply Live Modification</span>
+                      <Cpu className="w-4 h-4" />
+                      <span>Apply Over-The-Air (OTA) AI Patch</span>
                     </button>
                   </div>
                 </form>
@@ -362,9 +367,9 @@ export function AdaptiveFeedbackWidget() {
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900">Adaptive Modification Applied!</h3>
+                    <h3 className="text-lg font-bold text-slate-900">AI Update Deployed Successfully!</h3>
                     <p className="text-xs text-slate-500 max-w-sm mt-1">
-                      Your survey response dynamically reconfigured the active communication weights.
+                      Your personalized client patch is now live on the dashboard.
                     </p>
                   </div>
 
@@ -372,7 +377,7 @@ export function AdaptiveFeedbackWidget() {
                   <div className="w-full bg-emerald-50 border border-emerald-300 p-3.5 rounded-xl text-left flex items-start gap-2.5">
                     <Zap className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
-                      <strong className="text-xs font-bold text-emerald-950 block">Live UI Modification:</strong>
+                      <strong className="text-xs font-bold text-emerald-950 block">Dashboard Modification:</strong>
                       <p className="text-xs text-emerald-800 mt-0.5">{appliedModificationNote}</p>
                     </div>
                   </div>
@@ -416,7 +421,7 @@ export function AdaptiveFeedbackWidget() {
                     onClick={handleClose}
                     className="w-full min-h-[48px] py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition-colors mt-2"
                   >
-                    Close & Continue Communicating
+                    View Personalized Dashboard
                   </button>
                 </div>
               )}
