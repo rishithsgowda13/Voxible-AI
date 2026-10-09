@@ -28,94 +28,177 @@ const VOCABULARY_CORPUS = [
 ];
 
 export function MessageEditor() {
-  const { message, setMessage, dialogueHistory, currentContext, trackPhraseUsage, addDialogueMessage } = useAppContext();
+  const { 
+    message, 
+    setMessage, 
+    dialogueHistory, 
+    currentContext, 
+    trackPhraseUsage, 
+    addDialogueMessage,
+    playSynthesizedSpeech,
+    liveAmbientTranscript
+  } = useAppContext();
 
-  // Extract past conversational words for contextual predictive ranking
-  const pastDialogueWords = useMemo(() => {
-    const wordSet = new Set<string>();
-    dialogueHistory.slice(-8).forEach(msg => {
-      msg.text
-        .toLowerCase()
-        .replace(/[^a-z\s]/g, '')
-        .split(/\s+/)
-        .forEach(w => {
-          if (w.length > 2) wordSet.add(w);
-        });
-    });
-    return Array.from(wordSet);
+  // 1. Get the most recent conversation utterances (what people or user just said)
+  const recentPartnerUtterances = useMemo(() => {
+    return dialogueHistory
+      .slice(-6)
+      .map(m => m.text.toLowerCase());
   }, [dialogueHistory]);
 
-  // Find the current active typing prefix (the last word being typed)
-  const lastWord = useMemo(() => {
-    if (!message) return '';
-    const match = message.match(/([a-zA-Z]+)$/);
-    return match ? match[1].toLowerCase() : '';
+  // 2. Identify the active typing state
+  // Check if user is typing a word prefix, or just ended a word with space
+  const endsWithSpace = useMemo(() => {
+    return message.length > 0 && /\s$/.test(message);
   }, [message]);
 
-  // Ultra-fast predictive word suggestions combining active prefix + past conversation history + clinical corpus
+  const wordsInMessage = useMemo(() => {
+    return message.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  }, [message]);
+
+  const lastTypedWord = useMemo(() => {
+    if (wordsInMessage.length === 0) return '';
+    return wordsInMessage[wordsInMessage.length - 1];
+  }, [wordsInMessage]);
+
+  const currentPrefix = useMemo(() => {
+    if (!message || endsWithSpace) return '';
+    const match = message.match(/([a-zA-Z0-9]+)$/);
+    return match ? match[1].toLowerCase() : '';
+  }, [message, endsWithSpace]);
+
+  // 3. Dynamic Multi-Source Prediction Engine
   const wordSuggestions = useMemo(() => {
-    const results: string[] = [];
-    const prefix = lastWord.trim();
+    const suggestions: string[] = [];
+    const seen = new Set<string>();
 
-    if (prefix.length > 0) {
-      // 1. Matches from past conversation context (highest priority)
-      pastDialogueWords.forEach(w => {
-        if (w.startsWith(prefix) && w !== prefix && !results.includes(w)) {
-          results.push(w);
-        }
+    const addSuggestion = (w: string) => {
+      const clean = w.toLowerCase().replace(/[^a-z]/g, '');
+      if (clean && clean.length > 1 && !seen.has(clean)) {
+        seen.add(clean);
+        suggestions.push(clean);
+      }
+    };
+
+    // CASE A: User is typing a prefix (e.g., "p", "wa", "hel")
+    if (currentPrefix.length > 0) {
+      // 1. Prioritize words appearing in recent conversation that start with this prefix
+      recentPartnerUtterances.forEach(utterance => {
+        utterance.split(/\s+/).forEach(word => {
+          const clean = word.replace(/[^a-z]/g, '');
+          if (clean.startsWith(currentPrefix) && clean !== currentPrefix) {
+            addSuggestion(clean);
+          }
+        });
       });
 
-      // 2. Matches from preloaded clinical & general vocabulary corpus
-      VOCABULARY_CORPUS.forEach(w => {
-        if (w.startsWith(prefix) && w !== prefix && !results.includes(w) && results.length < 8) {
-          results.push(w);
+      // 2. Check live ambient transcript if someone is speaking right now
+      if (liveAmbientTranscript) {
+        liveAmbientTranscript.toLowerCase().split(/\s+/).forEach(word => {
+          const clean = word.replace(/[^a-z]/g, '');
+          if (clean.startsWith(currentPrefix) && clean !== currentPrefix) {
+            addSuggestion(clean);
+          }
+        });
+      }
+
+      // 3. Clinical & general vocabulary lexicon matches
+      VOCABULARY_CORPUS.forEach(word => {
+        if (word.startsWith(currentPrefix) && word !== currentPrefix) {
+          addSuggestion(word);
         }
       });
-    } else {
-      // If cursor is at empty space, suggest top next-word continuations based on context
-      const contextualDefaults: Record<string, string[]> = {
-        doctor: ["pain", "symptoms", "medication", "dizzy", "headache", "chest"],
-        nurse: ["assistance", "water", "bed", "help", "blanket", "restroom"],
-        pharmacy: ["prescription", "dosage", "pills", "instructions", "medicine"],
-        classroom: ["repeat", "question", "slide", "write", "time"],
-        emergency: ["help", "breathing", "urgent", "allergy", "danger"],
-        general: ["please", "thank", "need", "water", "understand", "wait"]
+    } 
+    // CASE B: User just typed a word and pressed space (N-Gram Next-Word Prediction)
+    else if (lastTypedWord.length > 0) {
+      // Contextual bi-gram predictions for common clinical & conversational transitions
+      const nextWordMap: Record<string, string[]> = {
+        "i": ["need", "am", "feel", "have", "want", "cannot"],
+        "need": ["help", "water", "assistance", "medicine", "doctor", "restroom"],
+        "am": ["in", "feeling", "experiencing", "okay", "tired", "cold"],
+        "in": ["pain", "trouble", "room", "bed", "need"],
+        "feel": ["dizzy", "sick", "better", "pain", "nauseous", "cold"],
+        "have": ["pain", "headache", "appointment", "prescription", "question"],
+        "please": ["help", "repeat", "give", "call", "wait", "explain"],
+        "could": ["you", "the", "we", "someone", "doctor"],
+        "you": ["repeat", "please", "help", "explain", "call", "give"],
+        "my": ["head", "arm", "chest", "stomach", "leg", "medication", "back"],
+        "the": ["doctor", "nurse", "medicine", "slide", "prescription", "pain"],
+        "thank": ["you", "very", "doctor", "nurse"],
+        "yes": ["please", "i", "that", "thank", "definitely"],
+        "no": ["thank", "i", "not", "pain", "never"]
       };
 
-      const defaults = contextualDefaults[currentContext] || contextualDefaults.general;
-      defaults.forEach(w => {
-        if (!results.includes(w)) results.push(w);
+      const predictedNext = nextWordMap[lastTypedWord];
+      if (predictedNext) {
+        predictedNext.forEach(addSuggestion);
+      }
+
+      // Pull conversational keywords directly from what the other person just asked
+      recentPartnerUtterances.forEach(utterance => {
+        utterance.split(/\s+/).forEach(word => {
+          const clean = word.replace(/[^a-z]/g, '');
+          if (clean.length > 2 && clean !== lastTypedWord) {
+            addSuggestion(clean);
+          }
+        });
       });
+    } 
+    // CASE C: Text composer is completely empty -> Suggest intelligent starting words based on what was heard
+    else {
+      // Look at the latest speaker message to suggest reactive openings
+      const latestSpoken = recentPartnerUtterances[recentPartnerUtterances.length - 1] || '';
+
+      if (latestSpoken.includes('pain') || latestSpoken.includes('hurt')) {
+        ["yes", "my", "severe", "mild", "need", "medicine"].forEach(addSuggestion);
+      } else if (latestSpoken.includes('water') || latestSpoken.includes('drink')) {
+        ["yes", "please", "water", "thirsty", "cold", "sip"].forEach(addSuggestion);
+      } else if (latestSpoken.includes('how') || latestSpoken.includes('feeling')) {
+        ["i", "feeling", "better", "tired", "dizzy", "okay"].forEach(addSuggestion);
+      } else if (latestSpoken.includes('repeat') || latestSpoken.includes('hear')) {
+        ["could", "please", "repeat", "slower", "understand", "again"].forEach(addSuggestion);
+      } else {
+        // Conversation defaults
+        const contextualDefaults: Record<string, string[]> = {
+          doctor: ["pain", "symptoms", "medication", "dizzy", "headache", "chest"],
+          nurse: ["assistance", "water", "bed", "help", "blanket", "restroom"],
+          pharmacy: ["prescription", "dosage", "pills", "instructions", "medicine"],
+          classroom: ["repeat", "question", "slide", "write", "time"],
+          emergency: ["help", "breathing", "urgent", "allergy", "danger"],
+          general: ["please", "thank", "need", "water", "understand", "wait"]
+        };
+        const defaults = contextualDefaults[currentContext] || contextualDefaults.general;
+        defaults.forEach(addSuggestion);
+      }
     }
 
-    return results.slice(0, 6);
-  }, [lastWord, pastDialogueWords, currentContext]);
+    return suggestions.slice(0, 7);
+  }, [currentPrefix, lastTypedWord, recentPartnerUtterances, liveAmbientTranscript, currentContext]);
 
   // Fast word insertion into textarea
   const handleInsertWord = (chosenWord: string) => {
-    if (lastWord.length > 0) {
+    if (currentPrefix.length > 0) {
       // Replace the active partial prefix with the chosen completed word
-      const updated = message.slice(0, message.length - lastWord.length) + chosenWord + ' ';
+      const updated = message.slice(0, message.length - currentPrefix.length) + chosenWord + ' ';
       setMessage(updated);
     } else {
-      // Append word directly
+      // Append word directly with space
       setMessage(message ? `${message.trim()} ${chosenWord} ` : `${chosenWord} `);
     }
   };
 
   const handleSpeakNow = () => {
     if (!message || !message.trim()) return;
+    const cleanText = message.trim();
 
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(message.trim()));
-    }
+    // Use AppContext's playSynthesizedSpeech which prevents microphone self-echo
+    playSynthesizedSpeech(cleanText);
 
     addDialogueMessage({
       sender: 'user',
       senderLabel: 'User (Manual Typed Output)',
-      text: message.trim(),
-      glosses: message.toUpperCase().split(' ').slice(0, 4),
+      text: cleanText,
+      glosses: cleanText.toUpperCase().split(' ').slice(0, 4),
       confidence: 100
     });
   };
