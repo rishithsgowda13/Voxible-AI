@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { HospitalContext, CommunicationMode, Language } from '../types';
+import { HospitalContext, CommunicationMode, Language, DialogueMessage, PainReport } from '../types';
 
 interface AppContextType {
   currentContext: HospitalContext;
@@ -18,6 +18,15 @@ interface AppContextType {
   setTextSize: (s: 'normal' | 'large' | 'xlarge') => void;
   reducedMotion: boolean;
   setReducedMotion: (b: boolean) => void;
+  dialogueHistory: DialogueMessage[];
+  addDialogueMessage: (msg: Omit<DialogueMessage, 'id' | 'timestamp'>) => void;
+  clearDialogueHistory: () => void;
+  confidence: number;
+  setConfidence: (c: number) => void;
+  painReport: PainReport;
+  setPainReport: React.Dispatch<React.SetStateAction<PainReport>>;
+  triggerFailureRecovery: boolean;
+  setTriggerFailureRecovery: (b: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -30,24 +39,62 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [highContrast, setHighContrast] = useState(false);
   const [textSize, setTextSize] = useState<'normal' | 'large' | 'xlarge'>('normal');
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [confidence, setConfidence] = useState(98);
+  const [triggerFailureRecovery, setTriggerFailureRecovery] = useState(false);
+  
+  const [painReport, setPainReport] = useState<PainReport>({
+    level: 4,
+    region: 'Head / Neck',
+    symptoms: ['Mild dizziness']
+  });
+
+  const [dialogueHistory, setDialogueHistory] = useState<DialogueMessage[]>([
+    {
+      id: 'init-1',
+      sender: 'partner',
+      senderLabel: 'Healthcare Provider / Partner',
+      text: 'Good morning! How are you feeling today?',
+      glosses: ['GOOD', 'MORNING', 'FEEL', 'HOW', 'YOU'],
+      timestamp: '10:30 AM',
+      confidence: 98
+    },
+    {
+      id: 'init-2',
+      sender: 'user',
+      senderLabel: 'User (VoxAble AI Synthesized)',
+      text: 'I am doing well, thank you. I need some water.',
+      glosses: ['I', 'FINE', 'THANK-YOU', 'WATER'],
+      timestamp: '10:31 AM',
+      confidence: 100
+    }
+  ]);
+
+  const addDialogueMessage = (msg: Omit<DialogueMessage, 'id' | 'timestamp'>) => {
+    const newMsg: DialogueMessage = {
+      ...msg,
+      id: 'msg-' + Date.now(),
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    setDialogueHistory(prev => [...prev, newMsg]);
+  };
+
+  const clearDialogueHistory = () => {
+    setDialogueHistory([]);
+  };
 
   // Persist settings locally
   useEffect(() => {
     try {
-      const savedLang = localStorage.getItem('carebridge_lang') as Language;
-      // eslint-disable-next-line
+      const savedLang = localStorage.getItem('voxable_lang') as Language;
       if (savedLang) setLanguage(savedLang);
       
-      const savedHC = localStorage.getItem('carebridge_hc');
-      // eslint-disable-next-line
+      const savedHC = localStorage.getItem('voxable_hc');
       if (savedHC) setHighContrast(savedHC === 'true');
       
-      const savedTS = localStorage.getItem('carebridge_ts') as 'normal' | 'large' | 'xlarge';
-      // eslint-disable-next-line
+      const savedTS = localStorage.getItem('voxable_ts') as 'normal' | 'large' | 'xlarge';
       if (savedTS) setTextSize(savedTS);
       
-      const savedRM = localStorage.getItem('carebridge_rm');
-      // eslint-disable-next-line
+      const savedRM = localStorage.getItem('voxable_rm');
       if (savedRM) setReducedMotion(savedRM === 'true');
     } catch (_) {
       // Ignore localStorage errors
@@ -56,10 +103,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem('carebridge_lang', language);
-      localStorage.setItem('carebridge_hc', highContrast.toString());
-      localStorage.setItem('carebridge_ts', textSize);
-      localStorage.setItem('carebridge_rm', reducedMotion.toString());
+      localStorage.setItem('voxable_lang', language);
+      localStorage.setItem('voxable_hc', highContrast.toString());
+      localStorage.setItem('voxable_ts', textSize);
+      localStorage.setItem('voxable_rm', reducedMotion.toString());
       
       if (highContrast) {
         document.documentElement.classList.add('high-contrast');
@@ -87,7 +134,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       language, setLanguage,
       highContrast, setHighContrast,
       textSize, setTextSize,
-      reducedMotion, setReducedMotion
+      reducedMotion, setReducedMotion,
+      dialogueHistory, addDialogueMessage, clearDialogueHistory,
+      confidence, setConfidence,
+      painReport, setPainReport,
+      triggerFailureRecovery, setTriggerFailureRecovery
     }}>
       {children}
     </AppContext.Provider>

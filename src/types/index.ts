@@ -3,12 +3,17 @@ export type HospitalContext =
   | 'doctor'
   | 'nurse'
   | 'pharmacy'
-  | 'general';
+  | 'general'
+  | 'classroom'
+  | 'emergency';
 
 export type CommunicationMode = 
   | 'speak'
   | 'type'
-  | 'quick';
+  | 'quick'
+  | 'bidirectional'
+  | 'painmap'
+  | 'gesture';
 
 export type Language = 
   | 'en'
@@ -20,6 +25,25 @@ export interface Phrase {
   text: string;
   context: HospitalContext | 'all';
   translations?: Partial<Record<Language, string>>;
+  glosses?: string[];
+  frequency?: number;
+}
+
+export interface DialogueMessage {
+  id: string;
+  sender: 'user' | 'partner';
+  senderLabel: string;
+  text: string;
+  glosses?: string[];
+  timestamp: string;
+  confidence?: number;
+  isFallback?: boolean;
+}
+
+export interface PainReport {
+  level: number;
+  region: string;
+  symptoms: string[];
 }
 
 export interface AppState {
@@ -29,4 +53,7 @@ export interface AppState {
   language: Language;
   highContrast: boolean;
   textSize: 'normal' | 'large' | 'xlarge';
+  dialogueHistory: DialogueMessage[];
+  confidence: number;
+  painReport: PainReport;
 }

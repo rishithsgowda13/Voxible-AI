@@ -4,75 +4,121 @@ import { AppHeader } from '../../components/AppHeader';
 import { MobileNavigation } from '../../components/MobileNavigation';
 import { useAppContext } from '../../context/AppContext';
 import Link from 'next/link';
-import { ArrowLeft, User, CheckCircle2, MessageSquare, HandHelping } from 'lucide-react';
+import { ArrowLeft, User, CheckCircle2, MessageSquare, HandHelping, Activity, AlertTriangle } from 'lucide-react';
 
-export default function ProfessionalPage() {
-  const { message, currentMode } = useAppContext();
+export function ProfessionalPage() {
+  const { message, currentMode, painReport, dialogueHistory, addDialogueMessage } = useAppContext();
 
   const isMessageEmpty = !message || message.trim() === '';
+
+  const handleProviderReply = (replyText: string) => {
+    addDialogueMessage({
+      sender: 'partner',
+      senderLabel: 'Healthcare Provider / Partner',
+      text: replyText,
+      glosses: ['REPLY', 'UNDERSTAND'],
+      confidence: 98
+    });
+  };
 
   return (
     <>
       <AppHeader />
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-8 pb-24 md:pb-8 flex flex-col h-full">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-            <User className="w-7 h-7 text-teal-600" />
-            Healthcare Professional View
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-2">
+            <User className="w-6 h-6 text-teal-600" />
+            Healthcare Provider / Conversational Partner View
           </h1>
           <Link 
             href="/patient" 
-            className="flex items-center gap-2 text-sm font-medium text-teal-700 hover:text-teal-900 bg-teal-50 px-4 py-2 rounded-lg transition-colors"
+            className="flex items-center gap-2 text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 px-3.5 py-2 rounded-lg transition-colors border border-teal-100"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Patient
+            Patient View
           </Link>
         </div>
 
-        <div className="bg-white rounded-3xl shadow-lg border border-gray-100 flex-1 flex flex-col overflow-hidden">
-          <div className="bg-teal-700 px-8 py-6 text-white flex justify-between items-center">
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-200 flex-1 flex flex-col overflow-hidden">
+          {/* Header Bar */}
+          <div className="bg-teal-800 px-6 py-4 text-white flex flex-wrap justify-between items-center gap-3">
             <div>
-              <p className="text-teal-100 font-medium text-sm mb-1 uppercase tracking-wider">Patient Message</p>
+              <p className="text-teal-200 font-semibold text-xs uppercase tracking-wider">Patient Active Message</p>
               <div className="flex items-center gap-2 text-teal-50">
-                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                <p className="text-sm">
-                  Communication method: {currentMode === 'speak' ? 'Speech Recognition' : currentMode === 'type' ? 'Typed Text' : 'Quick Phrases'}
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <p className="text-xs">
+                  Source: {currentMode === 'speak' ? 'Speech Recognition' : currentMode === 'painmap' ? 'Clinical Pain Assessment' : currentMode === 'gesture' ? 'Sign Gesture Landmark Match' : 'Adaptive AAC'}
                 </p>
               </div>
             </div>
+
+            {/* Live Pain Assessment Card */}
+            {painReport && painReport.level > 0 && (
+              <div className="bg-teal-900/80 border border-teal-700 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs">
+                <Activity className="w-4 h-4 text-amber-400" />
+                <span>Reported Pain: <strong>Level {painReport.level}/10</strong> ({painReport.region})</span>
+              </div>
+            )}
           </div>
 
-          <div className="flex-1 p-8 flex flex-col justify-center bg-gray-50/50">
+          {/* Large Readable Message Screen */}
+          <div className="flex-1 p-6 md:p-10 flex flex-col justify-center bg-slate-50/50">
             {isMessageEmpty ? (
-              <div className="text-center text-gray-400 max-w-md mx-auto">
-                <MessageSquare className="w-16 h-16 mx-auto mb-4 opacity-20" />
-                <p className="text-xl">Waiting for the patient to share a message...</p>
-                <p className="text-sm mt-2">The message will appear here in large, readable text.</p>
+              <div className="text-center text-gray-400 max-w-md mx-auto py-12">
+                <MessageSquare className="w-14 h-14 mx-auto mb-3 opacity-30 text-teal-600" />
+                <p className="text-lg font-medium text-slate-600">Waiting for patient message...</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Words selected or composed by the patient will instantly display here in large accessible text.
+                </p>
               </div>
             ) : (
-              <div className="max-w-3xl mx-auto w-full">
-                <p className="text-3xl md:text-5xl font-medium text-gray-900 leading-tight md:leading-tight">
+              <div className="max-w-2xl mx-auto w-full text-center py-6">
+                <p className="text-2xl md:text-4xl font-semibold text-slate-900 leading-snug">
                   "{message}"
                 </p>
               </div>
             )}
           </div>
 
-          <div className="bg-white border-t border-gray-100 p-6 md:p-8">
-            <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <HandHelping className="w-4 h-4" />
-              Suggested Responses
+          {/* Quick Clinician Response Prompts */}
+          <div className="bg-white border-t border-gray-100 p-6">
+            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+              <HandHelping className="w-4 h-4 text-teal-600" />
+              Send Instant Response Back to Patient
             </h3>
-            <div className="flex flex-wrap gap-3">
-              <ResponseButton text="I understand" />
-              <ResponseButton text="Please tell me more" />
-              <ResponseButton text="Would you like to type your answer?" />
-              <ResponseButton text="Yes" />
-              <ResponseButton text="No" />
+            <div className="flex flex-wrap gap-2">
+              <button 
+                onClick={() => handleProviderReply("I understand completely. Let me assist you.")}
+                className="px-4 py-2 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 border border-slate-200 text-slate-700 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-teal-600" />
+                "I understand, let me help"
+              </button>
+              <button 
+                onClick={() => handleProviderReply("Where is the pain located right now?")}
+                className="px-4 py-2 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 border border-slate-200 text-slate-700 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5"
+              >
+                "Where does it hurt?"
+              </button>
+              <button 
+                onClick={() => handleProviderReply("Please give me two minutes, I will get the doctor.")}
+                className="px-4 py-2 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 border border-slate-200 text-slate-700 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5"
+              >
+                "Calling the doctor"
+              </button>
+              <button 
+                onClick={() => handleProviderReply("Yes, that is completely fine.")}
+                className="px-4 py-2 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 border border-slate-200 text-slate-700 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5"
+              >
+                "Yes"
+              </button>
+              <button 
+                onClick={() => handleProviderReply("No problem at all.")}
+                className="px-4 py-2 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 border border-slate-200 text-slate-700 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5"
+              >
+                "No problem"
+              </button>
             </div>
-            <p className="text-xs text-gray-400 mt-6 text-center max-w-lg mx-auto">
-              This is a simulated professional view. No messages are transmitted over the network or saved to any medical record system.
-            </p>
           </div>
         </div>
       </main>
@@ -81,11 +127,4 @@ export default function ProfessionalPage() {
   );
 }
 
-function ResponseButton({ text }: { text: string }) {
-  return (
-    <button className="px-5 py-3 bg-gray-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-200 border border-transparent text-gray-700 rounded-xl font-medium transition-all flex items-center gap-2 focus-visible:outline-teal-500">
-      <CheckCircle2 className="w-4 h-4 opacity-50" />
-      {text}
-    </button>
-  );
-}
+export default ProfessionalPage;

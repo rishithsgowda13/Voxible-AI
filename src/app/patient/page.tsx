@@ -7,48 +7,107 @@ import { CommunicationModeTabs } from '../../components/CommunicationModeTabs';
 import { QuickPhraseGrid } from '../../components/QuickPhraseGrid';
 import { MessageEditor } from '../../components/MessageEditor';
 import { SpeechRecognitionPanel } from '../../components/SpeechRecognitionPanel';
+import { BidirectionalHub } from '../../components/BidirectionalHub';
+import { HospitalPainMap } from '../../components/HospitalPainMap';
+import { GestureVisionPanel } from '../../components/GestureVisionPanel';
+import { AdaptivePhraseEngine } from '../../components/AdaptivePhraseEngine';
 import { useAppContext } from '../../context/AppContext';
+import { AlertCircle, PhoneCall, HeartHandshake } from 'lucide-react';
 
 export default function PatientPage() {
-  const { currentMode } = useAppContext();
+  const { currentMode, currentContext, setMessage, addDialogueMessage } = useAppContext();
+
+  const handleTriggerEmergency = (phrase: string) => {
+    setMessage(phrase);
+    addDialogueMessage({
+      sender: 'user',
+      senderLabel: 'EMERGENCY BEACON',
+      text: phrase,
+      glosses: ['EMERGENCY', 'HELP', 'URGENT'],
+      confidence: 100
+    });
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(phrase));
+    }
+  };
 
   return (
     <>
       <AppHeader />
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-6 md:py-8 pb-24 md:pb-8">
-        <h1 className="sr-only">Patient Communication Assistant</h1>
+        <h1 className="sr-only">VoxAble AI Assistant</h1>
         
+        {/* Context Environment Selector */}
         <ContextSelector />
+
+        {/* Adaptive Ranking Bar */}
+        <AdaptivePhraseEngine />
         
-        <div className="grid md:grid-cols-12 gap-8 mt-2">
+        <div className="grid md:grid-cols-12 gap-6 mt-2">
+          {/* Main Interaction Column */}
           <div className="md:col-span-7 lg:col-span-8 flex flex-col">
             <CommunicationModeTabs />
             
             <div className="flex-1">
+              {currentMode === 'bidirectional' && <BidirectionalHub />}
               {currentMode === 'quick' && <QuickPhraseGrid />}
+              {currentMode === 'painmap' && <HospitalPainMap />}
+              {currentMode === 'gesture' && <GestureVisionPanel />}
               {currentMode === 'speak' && <SpeechRecognitionPanel />}
               {currentMode === 'type' && (
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-teal-100 mb-6">
                   <h3 className="text-lg font-bold text-gray-800 mb-2">Type & Speak Mode</h3>
-                  <p className="text-gray-500 mb-4">Type your message in the editor below, then use the Speak button to play it out loud. You can use the keyboard for full control.</p>
+                  <p className="text-gray-500 mb-4">
+                    Type your custom thoughts in the editor panel. Voice synthesis will immediately read it out loud for your conversational partner.
+                  </p>
                 </div>
               )}
             </div>
           </div>
           
+          {/* Side Panel: Message Editor & Emergency Dispatch */}
           <div className="md:col-span-5 lg:col-span-4 flex flex-col mt-4 md:mt-0">
-            <div className="sticky top-24">
+            <div className="sticky top-20 flex flex-col gap-4">
               <MessageEditor />
               
-              <div className="bg-orange-50 border border-orange-200 p-4 rounded-xl flex items-start gap-3 mt-4">
-                <span className="text-2xl" aria-hidden="true">⚠️</span>
-                <div>
-                  <h4 className="font-semibold text-orange-800 text-sm">Need immediate help?</h4>
-                  <p className="text-sm text-orange-700 mt-1">
-                    If you are experiencing a medical emergency, please seek help from nearby staff or call emergency services directly.
-                  </p>
+              {/* Emergency Card */}
+              {currentContext === 'emergency' ? (
+                <div className="bg-red-50 border-2 border-red-300 p-4 rounded-2xl flex flex-col gap-3 shadow-sm">
+                  <div className="flex items-center gap-2 text-red-800 font-bold text-sm">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+                    <span>High-Priority Emergency Mode Active</span>
+                  </div>
+                  <p className="text-xs text-red-700">Tap below to broadcast audible distress alerts immediately:</p>
+                  
+                  <button
+                    onClick={() => handleTriggerEmergency("EMERGENCY: Immediate medical help required! I cannot breathe or speak.")}
+                    className="p-3 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-sm text-left flex items-center justify-between"
+                  >
+                    <span>🚨 IMMEDIATE MEDICAL HELP</span>
+                    <PhoneCall className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() => handleTriggerEmergency("URGENT: I feel unsafe. Please alert my designated emergency contact.")}
+                    className="p-3 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs rounded-xl shadow-sm text-left flex items-center justify-between"
+                  >
+                    <span>🛡️ CONTACT CAREGIVER NOW</span>
+                    <HeartHandshake className="w-4 h-4" />
+                  </button>
                 </div>
-              </div>
+              ) : (
+                <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold text-slate-800 text-xs">Accessibility & Safety Guarantee</h4>
+                    <p className="text-xs text-slate-600 mt-1">
+                      VoxAble AI provides instantaneous fallbacks and non-clinical communication bridges across diverse environments.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

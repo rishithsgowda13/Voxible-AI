@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="VoxAble AI - Online AI-Assisted Adaptive Communication Platform for Speech and Hearing Accessibility">
+  <title>VoxAble AI — AI-Assisted Adaptive Communication Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Application Shell -->
+  <div class="app-container" id="appRoot">
+    <!-- Top Bar -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-badge">
+          <span class="logo-icon">✦</span>
+          <span class="logo-text">VoxAble <span class="accent-text">AI</span></span>
+        </div>
+        <div class="online-indicator" id="networkStatus" title="Cloud Engine Status">
+          <span class="pulse-dot"></span>
+          <span class="status-label">Online AI Connected</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <!-- Mode Switcher Pills -->
+        <nav class="mode-tabs" role="tablist" aria-label="Context Modes">
+          <button class="mode-tab active" data-mode="general" id="tabGeneral" role="tab" aria-selected="true">
+            <span class="tab-icon">💬</span>
+            <span class="tab-label">General</span>
+          </button>
+          <button class="mode-tab" data-mode="hospital" id="tabHospital" role="tab" aria-selected="false">
+            <span class="tab-icon">🏥</span>
+            <span class="tab-label">Hospital</span>
+          </button>
+          <button class="mode-tab" data-mode="classroom" id="tabClassroom" role="tab" aria-selected="false">
+            <span class="tab-icon">🎓</span>
+            <span class="tab-label">Classroom</span>
+          </button>
+          <button class="mode-tab" data-mode="emergency" id="tabEmergency" role="tab" aria-selected="false">
+            <span class="tab-icon">🚨</span>
+            <span class="tab-label">Emergency</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <button class="btn-icon" id="btnToggleSpeechVoice" title="Audio / Speech Settings" aria-label="Voice settings">
+          <span class="icon">🔊</span>
+        </button>
+        <button class="btn-icon" id="btnOpenSurvey" title="AI Feedback & Micro-Survey" aria-label="Micro-Survey Feedback">
+          <span class="icon">★</span>
+          <span class="badge-dot"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Split / Grid -->
+    <main class="main-layout">
+      <!-- Left Column: Bi-directional Dialogue Hub -->
+      <section class="dialogue-panel" aria-label="Live Communication Stream">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h1 class="panel-title">Bidirectional Stream</h1>
+            <span class="sub-badge" id="activeModeLabel">General Context</span>
+          </div>
+          <div class="panel-actions">
+            <button class="btn-ghost" id="btnClearChat" title="Clear dialogue stream">Clear History</button>
+          </div>
+        </div>
+
+        <!-- Chat / Stream Canvas -->
+        <div class="chat-viewport" id="chatViewport" role="log" aria-live="polite">
+          <!-- Initial welcome / guidance card -->
+          <div class="system-bubble">
+            <div class="bubble-header">
+              <span class="bubble-tag">System</span>
+              <span class="bubble-time">Connected</span>
+            </div>
+            <p>Welcome to <strong>VoxAble AI</strong>. Adaptive sign-to-speech, live speech-to-text captions, and AAC fallbacks are active.</p>
+          </div>
+
+          <!-- Sample conversation messages rendered dynamically -->
+        </div>
+
+        <!-- Live Caption / Transcriber Banner (Incoming Speech) -->
+        <div class="live-transcriber-banner" id="liveTranscriberBanner">
+          <div class="listening-anim-bar">
+            <span class="soundwave-bar"></span>
+            <span class="soundwave-bar"></span>
+            <span class="soundwave-bar"></span>
+            <span class="soundwave-bar"></span>
+          </div>
+          <div class="transcription-text" id="liveTranscriptionDisplay">
+            Ready to listen to partner speech or capture gestures...
+          </div>
+          <div class="confidence-pill" id="confidencePill">
+            <span class="confidence-label">AI Confidence:</span>
+            <span class="confidence-val" id="confidenceVal">98%</span>
+          </div>
+        </div>
+
+        <!-- Failure Recovery Banner (Dynamic fallback if confidence drops) -->
+        <div class="failure-recovery-card hidden" id="failureRecoveryCard">
+          <div class="recovery-warning">
+            <span class="warn-icon">⚠️</span>
+            <div>
+              <strong>Low Acoustic / Gesture Confidence (<span id="recoveryConfidence">54%</span>)</strong>
+              <p>Ambient noise or occlusion detected. Instant frictionless fallback activated:</p>
+            </div>
+          </div>
+          <div class="recovery-actions">
+            <button class="btn-recovery-chip" data-phrase="Could you please repeat that?">"Repeat that"</button>
+            <button class="btn-recovery-chip" data-phrase="Let me type this out clearly.">"I'll type"</button>
+            <button class="btn-recovery-chip" data-phrase="Please check my board selection.">"Look at my board"</button>
+          </div>
+        </div>
+
+        <!-- Bidirectional Input Bar -->
+        <div class="composer-container">
+          <div class="quick-sentence-builder" id="sentenceBuilderBar">
+            <span class="builder-label">Constructing:</span>
+            <div class="tokens-tray" id="tokensTray">
+              <!-- Tokens dropped or clicked -->
+              <span class="empty-tray-placeholder">Tap AAC cards below or type to compose message...</span>
+            </div>
+            <button class="btn-token-action" id="btnClearTokens" title="Clear tokens">✕</button>
+            <button class="btn-speak-now" id="btnSpeakTokens" title="Speak through TTS">
+              <span>Speak Output</span>
+              <span class="shortcut-icon">🔊</span>
+            </button>
+          </div>
+
+          <div class="composer-bar">
+            <!-- Simulated Cloud Microphone (Speaker to Deaf User) -->
+            <button class="btn-mic-toggle" id="btnListenSpeech" title="Listen to partner speaking">
+              <span class="mic-icon">🎙️</span>
+              <span class="mic-label">Listen (Partner)</span>
+            </button>
+
+            <!-- Text Input for Non-speaking user -->
+            <div class="input-field-wrap">
+              <input type="text" id="customTextInput" class="text-input" placeholder="Type customized message or question..." autocomplete="off">
+              <button class="btn-send" id="btnSendMessage" aria-label="Send Message">
+                <span>Send</span>
+                <span class="arrow-icon">➔</span>
+              </button>
+            </div>
+
+            <!-- Virtual Gesture Camera Toggle -->
+            <button class="btn-gesture-camera" id="btnGestureCam" title="Activate hand gesture sign recognition">
+              <span class="cam-icon">✋</span>
+              <span class="cam-label">Sign AI</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Adaptive AAC & Institutional Boards -->
+      <aside class="adaptive-panel" aria-label="Interactive Vocabulary & Tools">
+        <!-- Self-Adapting Personalization Widget -->
+        <div class="adaptive-card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2 class="card-title">Adaptive Phrase Engine</h2>
+              <span class="badge-adaptive">Dynamically Weighted</span>
+            </div>
+            <span class="telemetry-counter" id="phraseRankingCount">Ranked by frequency</span>
+          </div>
+
+          <p class="section-desc">Frequently used expressions float automatically to the top, minimizing menu fatigue.</p>
+          
+          <div class="dynamic-chips-grid" id="frequentPhrasesGrid">
+            <!-- Dynamically populated chips -->
+          </div>
+        </div>
+
+        <!-- Mode-Specific Workspace -->
+        <div class="mode-workspace" id="modeWorkspace">
+          <!-- General AAC Panel (Default) -->
+          <div class="mode-view active" id="viewGeneral">
+            <div class="category-tabs" id="aacCategoryTabs">
+              <button class="cat-pill active" data-cat="core">Core Basics</button>
+              <button class="cat-pill" data-cat="emotions">Feelings & Needs</button>
+              <button class="cat-pill" data-cat="questions">Questions</button>
+              <button class="cat-pill" data-cat="places">Places / Action</button>
+            </div>
+
+            <div class="aac-grid" id="aacGridContainer">
+              <!-- Populated by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Hospital Mode Panel -->
+          <div class="mode-view" id="viewHospital">
+            <div class="hospital-subsystem">
+              <h3 class="subsystem-heading">Clinical Symptom & Pain Map</h3>
+              <p class="subsystem-sub">10-Point Visual Pain Assessment & Physical Localization</p>
+              
+              <!-- Pain Slider -->
+              <div class="pain-scale-container">
+                <div class="pain-label-row">
+                  <span>Pain Intensity:</span>
+                  <span class="pain-val-badge" id="painScaleVal">Level 4 — Moderate</span>
+                </div>
+                <input type="range" min="0" max="10" value="4" class="pain-range-slider" id="painSlider">
+                <div class="pain-ticks">
+                  <span>0 None</span>
+                  <span>2 Mild</span>
+                  <span>4 Moderate</span>
+                  <span>6 Severe</span>
+                  <span>8 Very Severe</span>
+                  <span>10 Worst</span>
+                </div>
+              </div>
+
+              <!-- Interactive Anatomical Body Map Selection -->
+              <div class="body-zone-selector">
+                <span class="zone-label">Target Region:</span>
+                <div class="zone-buttons">
+                  <button class="zone-btn active" data-zone="Head / Neck">Head / Neck</button>
+                  <button class="zone-btn" data-zone="Chest / Heart">Chest / Heart</button>
+                  <button class="zone-btn" data-zone="Abdomen / Stomach">Abdomen / Stomach</button>
+                  <button class="zone-btn" data-zone="Back / Spine">Back / Spine</button>
+                  <button class="zone-btn" data-zone="Arm / Shoulder">Arm / Shoulder</button>
+                  <button class="zone-btn" data-zone="Leg / Foot">Leg / Foot</button>
+                </div>
+              </div>
+
+              <!-- Hospital Pre-Saved AAC Cards -->
+              <div class="hospital-phrases-grid">
+                <button class="h-card" data-phrase="I am feeling nauseous and dizzy.">🤢 Feeling Nauseous</button>
+                <button class="h-card" data-phrase="I am having trouble breathing comfortably.">🫁 Trouble Breathing</button>
+                <button class="h-card" data-phrase="When is my next scheduled medication?">💊 Medication Question</button>
+                <button class="h-card" data-phrase="I need assistance adjusting my bed position.">🛏️ Adjust Position</button>
+                <button class="h-card" data-phrase="I have an allergy to this substance.">⚠️ Report Allergy</button>
+                <button class="h-card" data-phrase="Please call the primary attending doctor.">👨‍⚕️ Request Doctor</button>
+              </div>
+
+              <button class="btn-hospital-submit" id="btnTransmitHospitalReport">
+                <span>Transmit Clinical Report to Attending Staff</span>
+                <span>📋</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Classroom Mode Panel -->
+          <div class="mode-view" id="viewClassroom">
+            <div class="classroom-subsystem">
+              <h3 class="subsystem-heading">Academic Participation Bar</h3>
+              <p class="subsystem-sub">High-visibility student interaction cues & lecture assistance</p>
+
+              <div class="classroom-quick-grid">
+                <button class="c-card" data-phrase="Could the professor please repeat that slide?">
+                  <span class="c-icon">🔁</span>
+                  <span class="c-title">Repeat Slide</span>
+                  <span class="c-desc">Ask instructor to revisit concept</span>
+                </button>
+                <button class="c-card" data-phrase="I have a question regarding this equation/concept.">
+                  <span class="c-icon">🙋‍♂️</span>
+                  <span class="c-title">Raise Question</span>
+                  <span class="c-desc">Politely flag query to lecture</span>
+                </button>
+                <button class="c-card" data-phrase="I need two more minutes to finish writing.">
+                  <span class="c-icon">⏱️</span>
+                  <span class="c-title">Need Time</span>
+                  <span class="c-desc">Request note-taking pause</span>
+                </button>
+                <button class="c-card" data-phrase="Could you please write that on the board?">
+                  <span class="c-icon">✏️</span>
+                  <span class="c-title">Write on Board</span>
+                  <span class="c-desc">Visual clarification request</span>
+                </button>
+                <button class="c-card" data-phrase="I would like to participate in group work discussion.">
+                  <span class="c-icon">👥</span>
+                  <span class="c-title">Group Dialogue</span>
+                  <span class="c-desc">Ready for peer collaboration</span>
+                </button>
+                <button class="c-card" data-phrase="The live caption stream is trailing behind.">
+                  <span class="c-icon">⚡</span>
+                  <span class="c-title">Caption Lag</span>
+                  <span class="c-desc">Notify instructor/assistant</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emergency Mode Panel -->
+          <div class="mode-view" id="viewEmergency">
+            <div class="emergency-subsystem">
+              <div class="emergency-hero">
+                <span class="em-pulse-beacon"></span>
+                <h3 class="em-heading">Emergency Alert Broadcaster</h3>
+                <p class="em-sub">High-contrast, high-priority distress signaling with automated location stamp</p>
+              </div>
+
+              <div class="emergency-critical-buttons">
+                <button class="em-btn alert-red" data-phrase="EMERGENCY: I need immediate medical help! I cannot speak or breathe normally.">
+                  <span class="em-btn-icon">🚨</span>
+                  <div class="em-btn-text">
+                    <strong>IMMEDIATE MEDICAL HELP</strong>
+                    <span>Broadcast audible siren & distress card</span>
+                  </div>
+                </button>
+
+                <button class="em-btn alert-orange" data-phrase="URGENT: I feel unsafe or lost. Please contact my emergency caregiver immediately.">
+                  <span class="em-btn-icon">🛡️</span>
+                  <div class="em-btn-text">
+                    <strong>UNSAFE / NEED ASSISTANCE</strong>
+                    <span>Notify designated emergency contacts</span>
+                  </div>
+                </button>
+
+                <button class="em-btn alert-yellow" data-phrase="CRITICAL ALLERGY ALERT: Anaphylactic reaction suspected. Please check my emergency card.">
+                  <span class="em-btn-icon">💉</span>
+                  <div class="em-btn-text">
+                    <strong>ALLERGIC REACTION ALERT</strong>
+                    <span>Direct bystanders to EpiPen or emergency meds</span>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Medical Baseline ID Card -->
+              <div class="medical-id-card">
+                <div class="id-header">
+                  <span class="id-title">Patient / User Medical Identity</span>
+                  <span class="id-badge">Verified Baseline</span>
+                </div>
+                <div class="id-grid">
+                  <div><strong>Condition:</strong> Non-speaking, Cerebral Palsy</div>
+                  <div><strong>Blood Group:</strong> O Positive</div>
+                  <div><strong>Allergies:</strong> Penicillin, Shellfish</div>
+                  <div><strong>Primary Contact:</strong> Elena R. (+1-555-019-2831)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Non-Clinical Governance Footer Note -->
+        <div class="governance-footnote">
+          <span class="gov-icon">ℹ️</span>
+          <span><strong>Safety Notice:</strong> VoxAble AI is an assistive communication bridge and does not replace certified interpreters or medical triage.</span>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Modal: AI-Driven Adaptive Micro-Survey Feedback Loop -->
+    <div class="modal-backdrop hidden" id="surveyModal" role="dialog" aria-modal="true" aria-labelledby="surveyModalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <h2 class="modal-title" id="surveyModalTitle">Adaptive AI Micro-Survey</h2>
+            <p class="modal-sub">Help VoxAble AI tailor your personalized communication model</p>
+          </div>
+          <button class="modal-close" id="btnCloseSurvey" aria-label="Close survey">✕</button>
+        </div>
+
+        <form id="microSurveyForm" class="survey-form">
+          <div class="survey-question">
+            <label class="q-label">1. How was the cloud AI recognition accuracy during this dialogue?</label>
+            <div class="rating-options">
+              <label class="radio-chip"><input type="radio" name="accuracyRating" value="flawless" checked> <span>⭐️ 90-100% (Accurate)</span></label>
+              <label class="radio-chip"><input type="radio" name="accuracyRating" value="minor_errors"> <span>⚡️ 70-89% (Minor delays)</span></label>
+              <label class="radio-chip"><input type="radio" name="accuracyRating" value="frequent_issues"> <span>⚠️ &lt;70% (Needed fallback)</span></label>
+            </div>
+          </div>
+
+          <div class="survey-question">
+            <label class="q-label" for="frictionPointSelect">2. What was the primary area of communication friction?</label>
+            <select id="frictionPointSelect" class="form-select">
+              <option value="none">Smooth session - No friction</option>
+              <option value="speed">Speech-to-Text latency too slow</option>
+              <option value="vocabulary">Missing specific institutional vocabulary</option>
+              <option value="touch">Touch targets felt too small / awkward</option>
+              <option value="accent">Regional accent or sign dialect mismatch</option>
+            </select>
+          </div>
+
+          <div class="survey-question">
+            <label class="q-label" for="suggestedPhraseInput">3. New expression you want added to top priority:</label>
+            <input type="text" id="suggestedPhraseInput" class="form-input" placeholder="e.g., 'Please adjust room temperature'...">
+          </div>
+
+          <div class="modal-foot">
+            <button type="button" class="btn-ghost" id="btnCancelSurvey">Cancel</button>
+            <button type="submit" class="btn-primary">Submit to Adaptive Telemetry</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Gesture Recognition Virtual Camera Overlay (Simulated) -->
+    <div class="modal-backdrop hidden" id="gestureCamModal" role="dialog" aria-modal="true">
+      <div class="modal-card modal-camera">
+        <div class="modal-head">
+          <div>
+            <h2 class="modal-title">Computer Vision Gesture Matching</h2>
+            <p class="modal-sub">MediaPipe Hand Pose Tracking & ASL Gloss Engine</p>
+          </div>
+          <button class="modal-close" id="btnCloseGestureCam">✕</button>
+        </div>
+
+        <div class="cam-viewport">
+          <div class="cam-canvas-placeholder">
+            <div class="hand-mesh-sim">
+              <span class="mesh-point p1"></span>
+              <span class="mesh-point p2"></span>
+              <span class="mesh-point p3"></span>
+              <span class="mesh-point p4"></span>
+              <span class="mesh-point p5"></span>
+              <div class="mesh-bone b1"></div>
+              <div class="mesh-bone b2"></div>
+            </div>
+            <div class="cam-overlay-text">
+              <div class="detected-gloss-badge">Detected Sign: <strong id="detectedGloss">"THANK YOU"</strong></div>
+              <div class="confidence-meter">Confidence: <strong>94.2%</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gesture-actions">
+          <button class="btn-gesture-sample" data-sign="THANK YOU" data-phrase="Thank you very much.">Sample Sign: "THANK YOU"</button>
+          <button class="btn-gesture-sample" data-sign="HELP" data-phrase="I need assistance right now.">Sample Sign: "HELP"</button>
+          <button class="btn-gesture-sample" data-sign="YES" data-phrase="Yes, I agree with that.">Sample Sign: "YES"</button>
+          <button class="btn-gesture-sample" data-sign="WATER" data-phrase="May I please have some water?">Sample Sign: "WATER"</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-notification hidden" id="toastNotification" role="alert">
+      <span class="toast-icon" id="toastIcon">✓</span>
+      <span class="toast-message" id="toastMessage">Success</span>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

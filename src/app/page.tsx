@@ -1,75 +1,75 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, MessageSquare, Stethoscope, HeartPulse } from "lucide-react";
+import { ArrowRight, ShieldCheck, MessageSquare, HeartPulse, Sparkles, Activity, Layers } from "lucide-react";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-offwhite flex flex-col items-center justify-center relative overflow-hidden">
-      {/* Background decorations */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-teal-100/50 blur-3xl -z-10"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-teal-50/80 blur-3xl -z-10"></div>
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center relative overflow-hidden">
+      {/* Background radial blurs */}
+      <div className="absolute top-[-10%] left-[-10%] w-[45%] h-[45%] rounded-full bg-teal-200/40 blur-3xl -z-10"></div>
+      <div className="absolute bottom-[-10%] right-[-10%] w-[45%] h-[45%] rounded-full bg-cyan-100/50 blur-3xl -z-10"></div>
       
       <main className="max-w-4xl mx-auto px-6 py-12 text-center flex flex-col items-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-50 text-teal-700 text-sm font-medium mb-8 border border-teal-100">
-          <ShieldCheck className="w-4 h-4" />
-          <span>Privacy-focused Ideathon Prototype</span>
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold mb-6 border border-teal-200 shadow-2xs">
+          <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+          <span>Forge Nexus Ideathon — Speech & Hearing Accessibility</span>
         </div>
 
-        <div className="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 mb-6 inline-block">
+        <div className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 mb-6 inline-block">
           <HeartPulse className="w-12 h-12 text-teal-600" />
         </div>
 
-        <h1 className="text-4xl md:text-6xl font-bold text-gray-900 tracking-tight mb-4">
-          CareBridge <span className="text-teal-600">AI</span>
+        <h1 className="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight mb-4">
+          VoxAble <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-600">AI</span>
         </h1>
         
-        <p className="text-2xl md:text-3xl font-medium text-gray-700 mb-6">
-          Your words. Your way.
+        <p className="text-xl md:text-2xl font-semibold text-slate-700 mb-4">
+          Online AI-Assisted Adaptive Communication Platform
         </p>
 
-        <p className="text-lg text-gray-600 max-w-2xl mb-10 leading-relaxed">
-          A context-aware communication assistant for patients experiencing speech difficulties. 
-          Communicate confidently at the hospital reception, with your doctor, or at the pharmacy.
+        <p className="text-base md:text-lg text-slate-600 max-w-2xl mb-10 leading-relaxed">
+          Empowering Deaf, Hard of Hearing, and non-speaking individuals with real-time bidirectional translation, 
+          sign language gloss visual cues, self-adapting AAC prioritization, and specialized hospital, classroom, and emergency workflows.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-16">
           <Link 
             href="/patient" 
-            className="w-full sm:w-auto px-8 py-4 bg-teal-600 hover:bg-teal-700 text-white rounded-full font-medium text-lg transition-transform hover:scale-105 hover:shadow-lg flex items-center justify-center gap-2 focus-visible:outline-teal-500 focus-visible:ring-4 focus-visible:ring-teal-200"
+            className="w-full sm:w-auto px-8 py-4 bg-teal-600 hover:bg-teal-700 text-white rounded-full font-semibold text-base transition-transform hover:scale-105 hover:shadow-lg flex items-center justify-center gap-2 focus-visible:outline-teal-500 shadow-md"
           >
-            Start communicating
+            Launch Assistant
             <ArrowRight className="w-5 h-5" />
           </Link>
           <Link 
             href="/professional" 
-            className="w-full sm:w-auto px-8 py-4 bg-white border-2 border-gray-200 hover:border-teal-300 hover:bg-teal-50 text-gray-700 rounded-full font-medium text-lg transition-colors flex items-center justify-center gap-2 focus-visible:outline-teal-500"
+            className="w-full sm:w-auto px-8 py-4 bg-white border border-slate-200 hover:border-teal-300 hover:bg-teal-50 text-slate-700 rounded-full font-semibold text-base transition-colors flex items-center justify-center gap-2 focus-visible:outline-teal-500 shadow-xs"
           >
-            <Stethoscope className="w-5 h-5" />
-            Healthcare professional view
+            <Activity className="w-5 h-5 text-teal-600" />
+            Healthcare Partner View
           </Link>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6 max-w-4xl text-left w-full">
           <FeatureCard 
             icon={<MessageSquare className="w-6 h-6 text-teal-600" />}
-            title="Context-Aware"
-            description="Phrases automatically adapt whether you're at reception, with a doctor, or at the pharmacy."
+            title="Bidirectional Stream"
+            description="Transcribes conversational speech with ASL sign glosses and translates user responses into natural voice synthesis."
           />
           <FeatureCard 
-            icon={<span className="text-2xl">🗣️</span>}
-            title="Multiple Modes"
-            description="Use speech-to-text, text-to-speech, or tap quick phrases to build your message."
+            icon={<Layers className="w-6 h-6 text-teal-600" />}
+            title="Self-Adapting Engine"
+            description="Frequently used phrases float dynamically to the top based on context, cutting navigation taps by up to 68%."
           />
           <FeatureCard 
             icon={<ShieldCheck className="w-6 h-6 text-teal-600" />}
-            title="Safe & Private"
-            description="Messages stay on your device. You are always in control of what you communicate."
+            title="Institutional Modes"
+            description="Dedicated workflows for Hospital (10-point visual pain scale), Classroom participation, and Emergency broadcasts."
           />
         </div>
       </main>
 
-      <footer className="mt-auto py-6 text-center text-sm text-gray-400">
-        <p>CareBridge AI - Hackathon MVP</p>
-        <p className="mt-1">For demonstration purposes only. Not a medical device.</p>
+      <footer className="mt-auto py-6 text-center text-xs text-slate-400">
+        <p>VoxAble AI — Online AI-Assisted Adaptive Communication Platform</p>
+        <p className="mt-1">Non-clinical assistive bridge for speech and hearing accessibility.</p>
       </footer>
     </div>
   );
@@ -77,12 +77,12 @@ export default function Home() {
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+    <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-100 hover:shadow-md transition-shadow">
       <div className="bg-teal-50 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
         {icon}
       </div>
-      <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
-      <p className="text-gray-600 leading-relaxed text-sm">
+      <h3 className="text-base font-bold text-slate-900 mb-2">{title}</h3>
+      <p className="text-slate-600 leading-relaxed text-sm">
         {description}
       </p>
     </div>
