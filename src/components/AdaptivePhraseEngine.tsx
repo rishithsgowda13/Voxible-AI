@@ -16,10 +16,16 @@ export function AdaptivePhraseEngine() {
     largeAccessibilityMode
   } = useAppContext();
 
+  const [currentTime, setCurrentTime] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    setCurrentTime(Date.now());
+  }, [usageInteractions]);
+
   // Dynamic Frequency-Recency Weighting Algorithm:
   // Score = FrequencyCount * 2.0 + RecencyFactor
   const rankedPhrases = React.useMemo(() => {
-    const now = Date.now();
+    const now = currentTime ?? 0;
     const interactionList = Object.values(usageInteractions);
 
     const scoredList = interactionList.map((item) => {

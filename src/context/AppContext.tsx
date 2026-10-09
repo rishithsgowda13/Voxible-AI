@@ -61,46 +61,48 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+const BASE_SEED_TIME = 1710000000000;
+
 const initialSeedUsage: Record<string, UsageInteraction> = {
   "I need assistance right now.": {
     phraseText: "I need assistance right now.",
     count: 14,
-    lastUsedTimestamp: Date.now() - 1000 * 60 * 5,
+    lastUsedTimestamp: BASE_SEED_TIME - 1000 * 60 * 5,
     context: "nurse",
     glosses: ["ASSIST", "NOW", "NEED"]
   },
   "I am in pain.": {
     phraseText: "I am in pain.",
     count: 11,
-    lastUsedTimestamp: Date.now() - 1000 * 60 * 12,
+    lastUsedTimestamp: BASE_SEED_TIME - 1000 * 60 * 12,
     context: "nurse",
     glosses: ["PAIN", "HURT", "STRONG"]
   },
   "Thank you very much.": {
     phraseText: "Thank you very much.",
     count: 9,
-    lastUsedTimestamp: Date.now() - 1000 * 60 * 20,
+    lastUsedTimestamp: BASE_SEED_TIME - 1000 * 60 * 20,
     context: "general",
     glosses: ["THANK-YOU", "APPRECIATE"]
   },
   "Please give me a moment to communicate.": {
     phraseText: "Please give me a moment to communicate.",
     count: 7,
-    lastUsedTimestamp: Date.now() - 1000 * 60 * 35,
+    lastUsedTimestamp: BASE_SEED_TIME - 1000 * 60 * 35,
     context: "doctor",
     glosses: ["WAIT", "MOMENT", "COMMUNICATE"]
   },
   "Could the professor please repeat that slide?": {
     phraseText: "Could the professor please repeat that slide?",
     count: 6,
-    lastUsedTimestamp: Date.now() - 1000 * 60 * 50,
+    lastUsedTimestamp: BASE_SEED_TIME - 1000 * 60 * 50,
     context: "classroom",
     glosses: ["REPEAT", "SLIDE", "PLEASE"]
   },
   "May I please have a glass of drinking water?": {
     phraseText: "May I please have a glass of drinking water?",
     count: 5,
-    lastUsedTimestamp: Date.now() - 1000 * 60 * 80,
+    lastUsedTimestamp: BASE_SEED_TIME - 1000 * 60 * 80,
     context: "general",
     glosses: ["WANT", "WATER", "DRINK"]
   }
