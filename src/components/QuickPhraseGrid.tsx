@@ -2,6 +2,7 @@
 
 import { useAppContext } from '../context/AppContext';
 import { 
+  MessageSquare,
   Building2, 
   User, 
   UserPlus, 
@@ -34,6 +35,11 @@ export function QuickPhraseGrid() {
 
   // Metadata per active environment
   const contextMetadata: Record<string, { title: string; subtitle: string; icon: React.ReactNode }> = {
+    conversation: {
+      title: "LIVE CONVERSATION WORKSPACE",
+      subtitle: "Instant manual typing composer and live transcribed speech from people speaking near you",
+      icon: <MessageSquare className="w-5 h-5 text-emerald-700" />,
+    },
     reception: {
       title: "RECEPTION DESK & ADMISSIONS",
       subtitle: "Instant questions for patient registration, scheduling, and finding hospital wings",
