@@ -81,47 +81,97 @@ export default function PatientPage() {
             ======================================================== */}
         <main className="flex-1 w-full min-w-0 flex flex-col gap-6">
           
-          {/* Top 2-Column Split: Manual Text Composer (Left) & People Response / Ambient Audio (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-            {/* Left Column: Manual Text Composer */}
-            <div className="flex flex-col min-w-0">
-              <MessageEditor />
-            </div>
-
-            {/* Right Column: People Response Section (Live Transcribed Ambient Speech & AI Quick Replies) */}
-            <div className="flex flex-col min-w-0">
-              <AmbientResponsePanel />
-            </div>
-          </div>
-
-          {/* Communication Mode Navigation Bar */}
-          <CommunicationModeTabs />
-
-          {/* Primary Viewport Grid (Corresponding Section Content + Frequently Used By You) */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            
-            {/* Active Mode Section (Col 1 to 7) */}
-            <div className="xl:col-span-7 flex flex-col gap-6 min-w-0">
-              {currentMode === 'quick' && <QuickPhraseGrid />}
-              {currentMode === 'bidirectional' && <BidirectionalHub />}
-              {currentMode === 'painmap' && <HospitalPainMap />}
-              {currentMode === 'speak' && <SpeechRecognitionPanel />}
-              {currentMode === 'type' && (
-                <div className="bg-white border border-gray-200 p-6 rounded-3xl shadow-sm">
-                  <h3 className="text-base font-bold text-gray-900 mb-2">Manual Typing Composer View</h3>
-                  <p className="text-sm text-gray-500">
-                    Use the composer above. Sub-millisecond AI suggestions predict words in real-time as you type.
-                  </p>
+          {/* ========================================================
+              DEFAULT "CONVERSATION" ENVIRONMENT VIEW:
+              Two-Column Layout: Manual Text Composer (Left) & People Talk / Ambient Listener (Right)
+              ======================================================== */}
+          {currentContext === 'conversation' ? (
+            <div className="flex flex-col gap-6">
+              {/* Top Banner for Conversation Environment */}
+              <div className="bg-emerald-700 text-white rounded-3xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-emerald-800 rounded-2xl text-emerald-200">
+                    <Sparkles className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono tracking-widest text-emerald-200 uppercase font-bold">
+                        DEFAULT ENVIRONMENT
+                      </span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                    </div>
+                    <h2 className="text-lg md:text-xl font-extrabold tracking-tight">
+                      Live Conversation Hub
+                    </h2>
+                    <p className="text-xs text-emerald-100 mt-0.5">
+                      Type your words on the left with sub-millisecond AI autocomplete, and read nearby speech with instant AI replies on the right.
+                    </p>
+                  </div>
                 </div>
-              )}
-            </div>
+              </div>
 
-            {/* Right Section: Frequently Used By You (Adaptive Phrase Engine) (Col 8 to 12) */}
-            <div className="xl:col-span-5 flex flex-col gap-5 sticky top-20">
+              {/* Two-Column Workspace: Manual Typing (Left) & People Response (Right) */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch min-h-[460px]">
+                {/* Left Column: Manual Text Composer */}
+                <div className="flex flex-col min-w-0 h-full">
+                  <MessageEditor />
+                </div>
+
+                {/* Right Column: People Talk Section */}
+                <div className="flex flex-col min-w-0 h-full">
+                  <AmbientResponsePanel />
+                </div>
+              </div>
+
+              {/* Frequently Used Phrases Bar below conversation workspace */}
               <AdaptivePhraseEngine />
             </div>
+          ) : (
+            /* ========================================================
+               SPECIFIC CLINICAL / ACADEMIC ENVIRONMENTS VIEW
+               (Reception, Doctor, Nurse, Pharmacy, Classroom, Emergency)
+               Shows each environment's unique questions & cards on the left,
+               with the composer and people response toggle/tabs
+               ======================================================== */
+            <div className="flex flex-col gap-6">
+              {/* Two-Column Header Split for Active Environment */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+                <div className="flex flex-col min-w-0">
+                  <MessageEditor />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <AmbientResponsePanel />
+                </div>
+              </div>
 
-          </div>
+              {/* Communication Mode Navigation Bar */}
+              <CommunicationModeTabs />
+
+              {/* Primary Viewport Grid: Environment-Specific Questions on Left, Frequent Phrases on Right */}
+              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                {/* Left Section: Context Questions & Cards */}
+                <div className="xl:col-span-7 flex flex-col gap-6 min-w-0">
+                  {currentMode === 'quick' && <QuickPhraseGrid />}
+                  {currentMode === 'bidirectional' && <BidirectionalHub />}
+                  {currentMode === 'painmap' && <HospitalPainMap />}
+                  {currentMode === 'speak' && <SpeechRecognitionPanel />}
+                  {currentMode === 'type' && (
+                    <div className="bg-white border border-gray-200 p-6 rounded-3xl shadow-sm">
+                      <h3 className="text-base font-bold text-gray-900 mb-2">Manual Typing Composer View</h3>
+                      <p className="text-sm text-gray-500">
+                        Use the composer above. Sub-millisecond AI suggestions predict words in real-time as you type.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Right Section: Frequently Used By You (Col 8 to 12) */}
+                <div className="xl:col-span-5 flex flex-col gap-5 sticky top-20">
+                  <AdaptivePhraseEngine />
+                </div>
+              </div>
+            </div>
+          )}
 
         </main>
 
