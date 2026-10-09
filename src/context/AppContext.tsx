@@ -411,6 +411,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(textToSpeak.trim());
       
+      // Multi-Language Vocalization Mapping
+      const langLocaleMap: Record<Language, string> = {
+        en: 'en-US',
+        hi: 'hi-IN',
+        kn: 'kn-IN',
+        es: 'es-ES',
+        te: 'te-IN'
+      };
+      const targetLocale = langLocaleMap[language] || 'en-US';
+      utterance.lang = targetLocale;
+
+      // Select natural localized voice if installed in browser
+      const voices = window.speechSynthesis.getVoices();
+      const matchingVoice = voices.find(v => v.lang === targetLocale || v.lang.startsWith(targetLocale.split('-')[0]));
+      if (matchingVoice) {
+        utterance.voice = matchingVoice;
+      }
+      
       const resumeListening = () => {
         // Wait 1200ms after audio playback completes before unpausing microphone
         setTimeout(() => {
@@ -430,7 +448,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } else {
       isSpeakingTtsRef.current = false;
     }
-  }, [isAmbientListening]);
+  }, [isAmbientListening, language]);
 
   // Continuous Speech Recognition Engine (Always listens to nearby speech)
   useEffect(() => {
@@ -460,9 +478,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         recognition.interimResults = true;
         recognition.maxAlternatives = 1;
 
-        if (language === 'hi') recognition.lang = 'hi-IN';
-        else if (language === 'kn') recognition.lang = 'kn-IN';
-        else recognition.lang = 'en-US';
+        // Multilingual continuous speech recognition locale
+        const recognitionLocales: Record<Language, string> = {
+          en: 'en-US',
+          hi: 'hi-IN',
+          kn: 'kn-IN',
+          es: 'es-ES',
+          te: 'te-IN'
+        };
+        recognition.lang = recognitionLocales[language] || 'en-US';
 
         recognition.onstart = () => {
           setAmbientError(null);
