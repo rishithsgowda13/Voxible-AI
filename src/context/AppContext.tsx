@@ -45,6 +45,7 @@ interface AppContextType {
   liveAmbientTranscript: string;
   setLiveAmbientTranscript: (text: string) => void;
   ambientError: string | null;
+  playSynthesizedSpeech: (text: string) => void;
   // Adaptive Personalization Engine State & Methods
   usageInteractions: Record<string, UsageInteraction>;
   trackPhraseUsage: (phraseText: string, context?: HospitalContext, glosses?: string[]) => void;
@@ -378,6 +379,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  // Track recently synthesized user utterances to prevent self-echo
+  const recentlySynthesizedRef = React.useRef<{ text: string; time: number }[]>([]);
+  const isSpeakingTtsRef = React.useRef(false);
+
+  const playSynthesizedSpeech = useCallback((textToSpeak: string) => {
+    if (!textToSpeak || !textToSpeak.trim()) return;
+    const clean = textToSpeak.trim();
+
+    recentlySynthesizedRef.current.push({ text: clean.toLowerCase(), time: Date.now() });
+    // Keep only last 10 entries within 30 seconds
+    const cutoff = Date.now() - 30000;
+    recentlySynthesizedRef.current = recentlySynthesizedRef.current.filter(item => item.time > cutoff);
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      isSpeakingTtsRef.current = true;
+      const utterance = new SpeechSynthesisUtterance(clean);
+      
+      utterance.onend = () => {
+        // Add a 600ms grace period after voice ends before unblocking ambient mic
+        setTimeout(() => {
+          isSpeakingTtsRef.current = false;
+        }, 600);
+      };
+
+      utterance.onerror = () => {
+        isSpeakingTtsRef.current = false;
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+  }, []);
+
   // Continuous Speech Recognition Engine (Always listens to nearby speech)
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -415,11 +449,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         };
 
         recognition.onresult = (event: any) => {
+          // If the device is currently synthesizing user audio, ignore incoming mic feedback
+          if (isSpeakingTtsRef.current) {
+            return;
+          }
+
           let interimText = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const transcript = event.results[i][0].transcript;
             if (event.results[i].isFinal) {
               const cleaned = transcript.trim();
+              const lowerCleaned = cleaned.toLowerCase();
+
+              // Check if this audio matches user's recent synthesized speech
+              const isSelfEcho = recentlySynthesizedRef.current.some(item => {
+                return (
+                  lowerCleaned === item.text ||
+                  lowerCleaned.includes(item.text) ||
+                  item.text.includes(lowerCleaned)
+                );
+              });
+
+              if (isSelfEcho) {
+                // Drop self-echo without adding to dialogue history
+                setLiveAmbientTranscript('');
+                continue;
+              }
+
               if (cleaned.length > 0) {
                 // Generate sign glosses
                 const stopwords = new Set(['is', 'are', 'am', 'the', 'a', 'an', 'to', 'of', 'for', 'in', 'on', 'at', 'by']);
@@ -441,11 +497,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 setLiveAmbientTranscript('');
               }
             } else {
-              interimText += transcript + ' ';
+              if (!isSpeakingTtsRef.current) {
+                interimText += transcript + ' ';
+              }
             }
           }
 
-          if (interimText) {
+          if (interimText && !isSpeakingTtsRef.current) {
             setLiveAmbientTranscript(interimText.trim());
           }
         };
@@ -587,6 +645,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // Continuous Ambient Microphone & AI Quick Replies
       isAmbientListening, setIsAmbientListening, toggleAmbientListening,
       liveAmbientTranscript, setLiveAmbientTranscript, ambientError,
+      playSynthesizedSpeech,
       // Priority usage metrics
       usageInteractions, trackPhraseUsage, resetUsageMetrics,
       isFeedbackModalOpen, setIsFeedbackModalOpen,
