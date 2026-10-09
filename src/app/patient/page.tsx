@@ -80,13 +80,13 @@ export default function PatientPage() {
             ======================================================== */}
         <main className="flex-1 w-full min-w-0 flex flex-col gap-6">
           
-          {/* Top Priority Adaptive Phrases Bar */}
-          <AdaptivePhraseEngine />
+          {/* Top: Manual Text Composer (Emerald Green Theme) */}
+          <MessageEditor />
 
           {/* Communication Mode Navigation Bar */}
           <CommunicationModeTabs />
 
-          {/* Primary Viewport Grid (Corresponding Section Content + Live Composer) */}
+          {/* Primary Viewport Grid (Corresponding Section Content + Frequently Used By You) */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             
             {/* Active Mode Section (Col 1 to 7) */}
@@ -99,15 +99,15 @@ export default function PatientPage() {
                 <div className="bg-white border border-gray-200 p-6 rounded-3xl shadow-sm">
                   <h3 className="text-base font-bold text-gray-900 mb-2">Manual Typing Composer View</h3>
                   <p className="text-sm text-gray-500">
-                    Use the enlarged composer on the right. Sub-millisecond AI suggestions will predict words as you type.
+                    Use the composer above. Sub-millisecond AI suggestions predict words in real-time as you type.
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Right Section: Enlarged Fast AI Predictive Composer (Col 8 to 12) */}
+            {/* Right Section: Frequently Used By You (Adaptive Phrase Engine) (Col 8 to 12) */}
             <div className="xl:col-span-5 flex flex-col gap-5 sticky top-20">
-              <MessageEditor />
+              <AdaptivePhraseEngine />
             </div>
 
           </div>
