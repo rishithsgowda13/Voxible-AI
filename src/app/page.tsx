@@ -34,17 +34,10 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-16">
           <Link 
             href="/patient" 
-            className="w-full sm:w-auto px-8 py-4 bg-teal-600 hover:bg-teal-700 text-white rounded-full font-semibold text-base transition-transform hover:scale-105 hover:shadow-lg flex items-center justify-center gap-2 focus-visible:outline-teal-500 shadow-md"
+            className="w-full sm:w-auto px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-semibold text-base transition-transform hover:scale-105 hover:shadow-lg flex items-center justify-center gap-2 focus-visible:outline-emerald-500 shadow-md"
           >
             Launch Assistant
             <ArrowRight className="w-5 h-5" />
-          </Link>
-          <Link 
-            href="/professional" 
-            className="w-full sm:w-auto px-8 py-4 bg-white border border-slate-200 hover:border-teal-300 hover:bg-teal-50 text-slate-700 rounded-full font-semibold text-base transition-colors flex items-center justify-center gap-2 focus-visible:outline-teal-500 shadow-xs"
-          >
-            <Activity className="w-5 h-5 text-teal-600" />
-            Healthcare Partner View
           </Link>
         </div>
 
