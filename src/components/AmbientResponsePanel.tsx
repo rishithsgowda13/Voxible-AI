@@ -99,13 +99,22 @@ export function AmbientResponsePanel() {
   }, [latestPartnerMessage, liveAmbientTranscript]);
 
   const handleSendQuickReply = (replyText: string, gloss: string) => {
-    playSynthesizedSpeech(replyText);
+    try {
+      if (playSynthesizedSpeech) {
+        playSynthesizedSpeech(replyText);
+      } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(replyText));
+      }
+    } catch (e) {
+      console.warn('Speech synthesis notice:', e);
+    }
 
     addDialogueMessage({
       sender: 'user',
       senderLabel: 'User (One-Tap Voice Response)',
       text: replyText,
-      glosses: gloss.split(' '),
+      glosses: (gloss || '').split(' ').filter(Boolean),
       confidence: 100
     });
   };
