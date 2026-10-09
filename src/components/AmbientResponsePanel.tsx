@@ -24,7 +24,8 @@ export function AmbientResponsePanel() {
     liveAmbientTranscript,
     ambientError,
     playSynthesizedSpeech,
-    currentContext
+    currentContext,
+    language
   } = useAppContext();
 
   // Find the most recent spoken message from another person
@@ -37,13 +38,97 @@ export function AmbientResponsePanel() {
     return null;
   }, [dialogueHistory]);
 
+  // Multilingual localization map for dynamic AI quick responses
+  const translateReply = (textEn: string, gloss: string): { label: string; gloss: string } => {
+    if (language === 'hi') {
+      const hiMap: Record<string, string> = {
+        "Hello! How are you?": "नमस्ते! आप कैसे हैं?",
+        "Hi there!": "नमस्ते!",
+        "Hello, good to see you.": "नमस्ते, आपसे मिलकर अच्छा लगा।",
+        "Hi, please give me a moment to type.": "नमस्ते, कृपया मुझे टाइप करने के लिए एक पल दें।",
+        "I am doing well, thank you!": "मैं ठीक हूँ, धन्यवाद!",
+        "A little tired, but feeling okay.": "थोड़ा थका हुआ हूँ, लेकिन ठीक हूँ।",
+        "I am resting, thank you for checking.": "मैं आराम कर रहा हूँ, पूछने के लिए धन्यवाद।",
+        "Not feeling very well right now.": "अभी मेरी तबीयत ठीक नहीं लग रही है।",
+        "Good morning! How are you?": "सुप्रभात! आप कैसे हैं?",
+        "Good morning! Doing well.": "सुप्रभात! सब ठीक है।",
+        "Yes, it still hurts a lot.": "हाँ, अभी भी बहुत दर्द हो रहा है।",
+        "The pain is manageable now.": "दर्द अब सहन करने योग्य है।",
+        "I need pain medication please.": "कृपया मुझे दर्द की दवा चाहिए।",
+        "Yes, please give me a glass of water.": "हाँ, कृपया मुझे एक गिलास पानी दें।",
+        "No, thank you.": "नहीं, धन्यवाद।",
+        "Yes, that sounds good.": "हाँ, यह ठीक लगता है।",
+        "Thank you very much.": "बहुत-बहुत धन्यवाद।",
+        "Please give me a moment to type.": "कृपया मुझे टाइप करने के लिए एक पल दें।",
+        "Could you please repeat that?": "क्या आप इसे दोहरा सकते हैं?",
+        "I understand.": "मैं समझ गया हूँ।"
+      };
+      return { label: hiMap[textEn] || textEn, gloss };
+    }
+
+    if (language === 'kn') {
+      const knMap: Record<string, string> = {
+        "Hello! How are you?": "ನಮಸ್ಕಾರ! ನೀವು ಹೇಗಿದ್ದೀರಿ?",
+        "Hi there!": "ನಮಸ್ಕಾರ!",
+        "Hello, good to see you.": "ನಮಸ್ಕಾರ, ನಿಮ್ಮನ್ನು ನೋಡಿ ಸಂತೋಷವಾಯಿತು.",
+        "Hi, please give me a moment to type.": "ದಯವಿಟ್ಟು ಟೈಪ್ ಮಾಡಲು ಸ್ವಲ್ಪ ಸಮಯ ಕೊಡಿ.",
+        "I am doing well, thank you!": "ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ, ಧನ್ಯವಾದಗಳು!",
+        "A little tired, but feeling okay.": "ಸ್ವಲ್ಪ ಆಯಾಸವಾಗಿದೆ, ಆದರೆ ಪರವಾಗಿಲ್ಲ.",
+        "Yes, it still hurts a lot.": "ಹೌದು, ಇನ್ನೂ ತುಂಬಾ ನೋವಾಗುತ್ತಿದೆ.",
+        "The pain is manageable now.": "ನೋವು ಈಗ ಕಡಿಮೆಯಾಗಿದೆ.",
+        "I need pain medication please.": "ದಯವಿಟ್ಟು ನನಗೆ ನೋವಿನ ಔಷಧಿ ಬೇಕು.",
+        "Yes, please give me a glass of water.": "ಹೌದು, ದಯವಿಟ್ಟು ನನಗೆ ನೀರು ಕೊಡಿ.",
+        "No, thank you.": "ಇಲ್ಲ, ಧನ್ಯವಾದಗಳು.",
+        "Yes, that sounds good.": "ಹೌದು, ಸರಿ.",
+        "Thank you very much.": "ತುಂಬಾ ಧನ್ಯವಾದಗಳು.",
+        "Please give me a moment to type.": "ದಯವಿಟ್ಟು ಟೈಪ್ ಮಾಡಲು ಒಂದು ಕ್ಷಣ ಕೊಡಿ.",
+        "I understand.": "ನನಗೆ ಅರ್ಥವಾಯಿತು."
+      };
+      return { label: knMap[textEn] || textEn, gloss };
+    }
+
+    if (language === 'es') {
+      const esMap: Record<string, string> = {
+        "Hello! How are you?": "¡Hola! ¿Cómo estás?",
+        "Hi there!": "¡Hola!",
+        "Hello, good to see you.": "Hola, qué bueno verte.",
+        "Hi, please give me a moment to type.": "Hola, por favor dame un momento.",
+        "I am doing well, thank you!": "¡Estoy bien, gracias!",
+        "Yes, it still hurts a lot.": "Sí, todavía me duele mucho.",
+        "I need pain medication please.": "Necesito medicina para el dolor por favor.",
+        "Yes, please give me a glass of water.": "Sí, por favor dame un vaso de agua.",
+        "No, thank you.": "No, gracias.",
+        "Thank you very much.": "Muchas gracias.",
+        "I understand.": "Entendido."
+      };
+      return { label: esMap[textEn] || textEn, gloss };
+    }
+
+    if (language === 'te') {
+      const teMap: Record<string, string> = {
+        "Hello! How are you?": "నమస్కారం! మీరు ఎలా ఉన్నారు?",
+        "Hi there!": "హలో!",
+        "I am doing well, thank you!": "నేను బాగున్నాను, ధన్యవాదాలు!",
+        "Yes, it still hurts a lot.": "అవును, ఇంకా చాలా నొప్పిగా ఉంది.",
+        "Yes, please give me a glass of water.": "అవును, దయచేసి నాకు నీరు ఇవ్వండి.",
+        "No, thank you.": "వద్దు, ధన్యవాదాలు.",
+        "Thank you very much.": "చాలా ధన్యవాదాలు.",
+        "I understand.": "నాకు అర్థమైంది."
+      };
+      return { label: teMap[textEn] || textEn, gloss };
+    }
+
+    return { label: textEn, gloss };
+  };
+
   // Generate intelligent, human-like AI quick responses based on what was heard
   const quickReplies = useMemo(() => {
     const heard = (latestPartnerMessage?.text || liveAmbientTranscript || '').toLowerCase();
+    let rawReplies: { label: string; gloss: string }[] = [];
 
     // 1. Direct Casual Greetings (Hello, Hi, Hey)
     if (/^(hello|hi|hey|good\s+day)[\s.!?,]*$/i.test(heard.trim()) || heard.includes('hello') || heard.includes('hey there') || heard === 'hi') {
-      return [
+      rawReplies = [
         { label: "Hello! How are you?", gloss: "HELLO HOW YOU" },
         { label: "Hi there!", gloss: "HI HELLO" },
         { label: "Hello, good to see you.", gloss: "HELLO GOOD SEE YOU" },
@@ -52,94 +137,90 @@ export function AmbientResponsePanel() {
     }
 
     // 2. Inquiries: "How are you", "How are you feeling", "How's your day"
-    if (heard.includes('how are you') || heard.includes('how do you feel') || heard.includes('how is everything')) {
-      return [
+    else if (heard.includes('how are you') || heard.includes('how do you feel') || heard.includes('how is everything')) {
+      rawReplies = [
         { label: "I am doing well, thank you!", gloss: "I DOING WELL THANK-YOU" },
         { label: "A little tired, but feeling okay.", gloss: "TIRED BUT OKAY" },
         { label: "I am resting, thank you for checking.", gloss: "RESTING THANK-YOU" },
         { label: "Not feeling very well right now.", gloss: "NOT FEEL WELL" },
       ];
     }
-
     // 3. Time-of-day greetings
-    if (heard.includes('good morning')) {
-      return [
+    else if (heard.includes('good morning')) {
+      rawReplies = [
         { label: "Good morning! How are you?", gloss: "GOOD MORNING HOW YOU" },
         { label: "Good morning! Doing well.", gloss: "GOOD MORNING WELL" },
         { label: "Good morning, thank you.", gloss: "GOOD MORNING THANK-YOU" },
         { label: "Morning! Please give me a moment.", gloss: "MORNING WAIT MOMENT" },
       ];
     }
-
-    if (heard.includes('good afternoon') || heard.includes('good evening')) {
-      return [
+    else if (heard.includes('good afternoon') || heard.includes('good evening')) {
+      rawReplies = [
         { label: "Good afternoon/evening!", gloss: "GOOD AFTERNOON" },
         { label: "Hello! How are you today?", gloss: "HELLO HOW YOU" },
         { label: "Doing fine, thank you.", gloss: "FINE THANK-YOU" },
         { label: "Thank you for stopping by.", gloss: "THANK-YOU VISIT" },
       ];
     }
-
     // 4. Pain & Clinical symptoms
-    if (heard.includes('pain') || heard.includes('hurt') || heard.includes('ache') || heard.includes('symptom')) {
-      return [
+    else if (heard.includes('pain') || heard.includes('hurt') || heard.includes('ache') || heard.includes('symptom')) {
+      rawReplies = [
         { label: "Yes, it still hurts a lot.", gloss: "YES HURT STRONG" },
         { label: "The pain is manageable now.", gloss: "PAIN OKAY NOW" },
         { label: "I need pain medication please.", gloss: "NEED MEDICINE PAIN" },
         { label: "Could you check my chart please?", gloss: "CHECK CHART PLEASE" },
       ];
     }
-
     // 5. Water, Food, Thirst
-    if (heard.includes('water') || heard.includes('drink') || heard.includes('thirsty') || heard.includes('eat') || heard.includes('hungry')) {
-      return [
+    else if (heard.includes('water') || heard.includes('drink') || heard.includes('thirsty') || heard.includes('eat') || heard.includes('hungry')) {
+      rawReplies = [
         { label: "Yes, please give me a glass of water.", gloss: "WANT WATER GLASS" },
         { label: "No, thank you, I am fine.", gloss: "NO THANK-YOU FINE" },
         { label: "Could I have a sip with a straw?", gloss: "WANT DRINK STRAW" },
         { label: "I am not thirsty right now.", gloss: "NOT THIRSTY NOW" },
       ];
     }
-
     // 6. Doctor / Nurse arrival & examinations
-    if (heard.includes('doctor') || heard.includes('nurse') || heard.includes('examine') || heard.includes('test') || heard.includes('vitals')) {
-      return [
+    else if (heard.includes('doctor') || heard.includes('nurse') || heard.includes('examine') || heard.includes('test') || heard.includes('vitals')) {
+      rawReplies = [
         { label: "Yes, I am ready for the doctor.", gloss: "READY DOCTOR YES" },
         { label: "How long until they arrive?", gloss: "WHEN DOCTOR COME" },
         { label: "Please explain what they will do.", gloss: "EXPLAIN PROCEDURE PLEASE" },
         { label: "Thank you for letting me know.", gloss: "THANK-YOU UNDERSTAND" },
       ];
     }
-
     // 7. Identity, Registration, Scheduling
-    if (heard.includes('name') || heard.includes('id') || heard.includes('registration') || heard.includes('appointment')) {
-      return [
+    else if (heard.includes('name') || heard.includes('id') || heard.includes('registration') || heard.includes('appointment')) {
+      rawReplies = [
         { label: "I have my ID and appointment card ready.", gloss: "HAVE ID CARD READY" },
         { label: "I need help completing the forms.", gloss: "HELP FORM WRITE NEED" },
         { label: "Yes, this is my scheduled time.", gloss: "YES SCHEDULE TIME" },
         { label: "Where should I wait?", gloss: "WHERE WAIT SIT" },
       ];
     }
-
     // 8. Questions asking "Can you hear me" or "Did you understand"
-    if (heard.includes('hear me') || heard.includes('understand') || heard.includes('repeat')) {
-      return [
+    else if (heard.includes('hear me') || heard.includes('understand') || heard.includes('repeat')) {
+      rawReplies = [
         { label: "Yes, I understand clearly.", gloss: "YES I UNDERSTAND" },
         { label: "Could you please repeat that slower?", gloss: "REPEAT SLOWER PLEASE" },
         { label: "I missed that due to background noise.", gloss: "NOISE NOT HEAR" },
         { label: "Please give me a moment to respond.", gloss: "WAIT I RESPOND" },
       ];
     }
-
     // Universal human quick replies
-    return [
-      { label: "Yes, that sounds good.", gloss: "YES AGREE GOOD" },
-      { label: "No, thank you.", gloss: "NO THANK-YOU" },
-      { label: "Thank you very much.", gloss: "THANK-YOU VERY-MUCH" },
-      { label: "Please give me a moment to type.", gloss: "WAIT I TYPE" },
-      { label: "Could you please repeat that?", gloss: "REPEAT PLEASE" },
-      { label: "I understand.", gloss: "I UNDERSTAND" },
-    ];
-  }, [latestPartnerMessage, liveAmbientTranscript]);
+    else {
+      rawReplies = [
+        { label: "Yes, that sounds good.", gloss: "YES AGREE GOOD" },
+        { label: "No, thank you.", gloss: "NO THANK-YOU" },
+        { label: "Thank you very much.", gloss: "THANK-YOU VERY-MUCH" },
+        { label: "Please give me a moment to type.", gloss: "WAIT I TYPE" },
+        { label: "Could you please repeat that?", gloss: "REPEAT PLEASE" },
+        { label: "I understand.", gloss: "I UNDERSTAND" },
+      ];
+    }
+
+    return rawReplies.map(r => translateReply(r.label, r.gloss));
+  }, [latestPartnerMessage, liveAmbientTranscript, language]);
 
   const handleSendQuickReply = (replyText: string, gloss: string) => {
     try {
