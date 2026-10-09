@@ -129,7 +129,7 @@ const initialSeedFeedback: SurveyFeedbackLog[] = [
 ];
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [currentContext, setCurrentContext] = useState<HospitalContext>('reception');
+  const [currentContext, setCurrentContext] = useState<HospitalContext>('conversation');
   const [currentMode, setCurrentMode] = useState<CommunicationMode>('quick');
   const [message, setMessage] = useState('');
   const [language, setLanguage] = useState<Language>('en');
