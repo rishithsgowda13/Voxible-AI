@@ -27,7 +27,6 @@ export function AppHeader() {
         <div className="flex items-center gap-3">
           <nav className="hidden md:flex items-center gap-1.5">
             <NavLink href="/patient" current={pathname === '/patient'}>Assistant</NavLink>
-            <NavLink href="/professional" current={pathname === '/professional'}>Clinician View</NavLink>
             <NavLink href="/settings" current={pathname === '/settings'} icon={<Settings className="w-4 h-4" />}>Settings</NavLink>
             <NavLink href="/about" current={pathname === '/about'} icon={<Info className="w-4 h-4" />}>About</NavLink>
           </nav>
