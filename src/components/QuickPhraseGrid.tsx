@@ -19,7 +19,8 @@ export function QuickPhraseGrid() {
     setMessage, 
     activePhrases, 
     largeAccessibilityMode,
-    addDialogueMessage 
+    addDialogueMessage,
+    playSynthesizedSpeech
   } = useAppContext();
 
   // Filter phrases corresponding directly to the active environment on the left navbar
@@ -72,13 +73,11 @@ export function QuickPhraseGrid() {
 
   const meta = contextMetadata[currentContext] || contextMetadata.general;
 
+
   const handlePhraseSelect = (phraseText: string, glosses?: string[]) => {
     setMessage(phraseText);
 
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(phraseText));
-    }
+    playSynthesizedSpeech(phraseText);
 
     addDialogueMessage({
       sender: 'user',
