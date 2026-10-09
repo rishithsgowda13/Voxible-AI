@@ -11,6 +11,7 @@ import { BidirectionalHub } from '../../components/BidirectionalHub';
 import { HospitalPainMap } from '../../components/HospitalPainMap';
 import { AdaptivePhraseEngine } from '../../components/AdaptivePhraseEngine';
 import { AdaptiveFeedbackWidget } from '../../components/AdaptiveFeedbackWidget';
+import { AmbientResponsePanel } from '../../components/AmbientResponsePanel';
 import { useAppContext } from '../../context/AppContext';
 import { PhoneCall, HeartHandshake, ShieldAlert, Sparkles, Activity } from 'lucide-react';
 
@@ -80,8 +81,18 @@ export default function PatientPage() {
             ======================================================== */}
         <main className="flex-1 w-full min-w-0 flex flex-col gap-6">
           
-          {/* Top: Manual Text Composer (Emerald Green Theme) */}
-          <MessageEditor />
+          {/* Top 2-Column Split: Manual Text Composer (Left) & People Response / Ambient Audio (Right) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            {/* Left Column: Manual Text Composer */}
+            <div className="flex flex-col min-w-0">
+              <MessageEditor />
+            </div>
+
+            {/* Right Column: People Response Section (Live Transcribed Ambient Speech & AI Quick Replies) */}
+            <div className="flex flex-col min-w-0">
+              <AmbientResponsePanel />
+            </div>
+          </div>
 
           {/* Communication Mode Navigation Bar */}
           <CommunicationModeTabs />
