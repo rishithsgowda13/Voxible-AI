@@ -123,20 +123,20 @@ export function MessageEditor() {
   };
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col mb-6 transition-all duration-300">
-      {/* Header bar */}
-      <div className="bg-slate-900 text-white px-5 py-3.5 flex justify-between items-center">
+    <div className="bg-white rounded-3xl shadow-sm border border-emerald-200/90 overflow-hidden flex flex-col mb-6 transition-all duration-300">
+      {/* Header bar - Emerald Green Theme */}
+      <div className="bg-emerald-700 text-white px-5 py-3.5 flex justify-between items-center shadow-xs">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-          <h3 className="font-extrabold text-sm tracking-wide">Manual Text Composer</h3>
-          <span className="text-[10px] bg-cyan-950 text-cyan-300 border border-cyan-800 px-2 py-0.5 rounded-full font-mono">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
+          <h3 className="font-extrabold text-sm tracking-wide text-white">Manual Text Composer</h3>
+          <span className="text-[10px] bg-emerald-800 text-emerald-100 border border-emerald-600 px-2.5 py-0.5 rounded-full font-semibold">
             Fast Predictive AI
           </span>
         </div>
         {message && (
           <button 
             onClick={() => setMessage('')}
-            className="text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1 text-xs font-semibold"
+            className="text-emerald-100 hover:text-white hover:bg-emerald-800/80 px-2 py-0.5 rounded-md transition-colors flex items-center gap-1 text-xs font-semibold"
             aria-label="Clear manual text"
           >
             <X className="w-3.5 h-3.5" />
@@ -146,10 +146,10 @@ export function MessageEditor() {
       </div>
 
       {/* Real-time Sub-millisecond AI Word Prediction Suggestion Bar */}
-      <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 p-2.5 border-b border-slate-800 flex items-center gap-2 overflow-x-auto hide-scrollbar">
-        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1 pl-1 shrink-0">
-          <Zap className="w-3 h-3 text-cyan-400 animate-bounce" />
-          <span>AI Predict:</span>
+      <div className="bg-emerald-50/90 p-2.5 border-b border-emerald-100 flex items-center gap-2 overflow-x-auto hide-scrollbar">
+        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1 pl-1 shrink-0">
+          <Zap className="w-3.5 h-3.5 text-emerald-600" />
+          <span>AI PREDICT:</span>
         </span>
 
         <div className="flex items-center gap-1.5 flex-1">
@@ -158,10 +158,10 @@ export function MessageEditor() {
               key={word + idx}
               type="button"
               onClick={() => handleInsertWord(word)}
-              className="text-xs bg-slate-800/90 hover:bg-cyan-500 hover:text-slate-950 text-cyan-200 border border-cyan-900/60 hover:border-cyan-400 px-3 py-1.5 rounded-xl font-semibold transition-all duration-150 shrink-0 shadow-2xs hover:shadow-cyan-500/20 active:scale-95 flex items-center gap-1"
+              className="text-xs bg-white hover:bg-emerald-700 hover:text-white text-emerald-900 border border-emerald-200 hover:border-emerald-700 px-3 py-1.5 rounded-xl font-semibold transition-all duration-150 shrink-0 shadow-2xs hover:shadow-emerald-700/20 active:scale-95 flex items-center gap-1"
             >
               <span>{word}</span>
-              <CornerDownLeft className="w-2.5 h-2.5 opacity-60" />
+              <CornerDownLeft className="w-2.5 h-2.5 opacity-50" />
             </button>
           ))}
         </div>
@@ -173,21 +173,21 @@ export function MessageEditor() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Start typing your words... AI will predict and suggest completions in real-time."
-          className="w-full h-40 md:h-48 resize-none border-0 focus:ring-0 text-2xl md:text-3xl font-medium text-slate-900 placeholder-slate-300 p-0 bg-transparent leading-relaxed tracking-tight focus:outline-none"
+          className="w-full h-36 md:h-44 resize-none border-0 focus:ring-0 text-2xl md:text-3xl font-medium text-slate-900 placeholder-slate-300 p-0 bg-transparent leading-relaxed tracking-tight focus:outline-none"
           aria-label="Manual message composition area"
         />
       </div>
 
       {/* Footer action bar */}
-      <div className="bg-slate-50 p-4 flex flex-col sm:flex-row justify-between items-center gap-3 border-t border-slate-200/80">
+      <div className="bg-emerald-50/50 p-4 flex flex-col sm:flex-row justify-between items-center gap-3 border-t border-emerald-100">
         <div className="w-full sm:w-auto flex-1">
           {message ? (
-            <p className="text-xs text-slate-600 font-medium flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+            <p className="text-xs text-emerald-800 font-medium flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block animate-pulse"></span>
               <span>{message.trim().split(/\s+/).length} words ready for speech output</span>
             </p>
           ) : (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Type letters or tap predicted AI chips above to compose swiftly.
             </p>
           )}
@@ -196,16 +196,16 @@ export function MessageEditor() {
         <div className="flex w-full sm:w-auto gap-2">
           <Link 
             href="/professional"
-            className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-slate-300 hover:border-teal-400 text-slate-700 hover:text-teal-800 rounded-xl flex items-center justify-center gap-1.5 font-bold text-xs transition-colors focus-visible:outline-teal-500 shadow-2xs"
+            className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-emerald-200 hover:border-emerald-400 text-emerald-900 hover:text-emerald-950 rounded-xl flex items-center justify-center gap-1.5 font-bold text-xs transition-colors focus-visible:outline-emerald-600 shadow-2xs"
           >
-            <MonitorPlay className="w-4 h-4 text-teal-600" />
+            <MonitorPlay className="w-4 h-4 text-emerald-700" />
             <span>Show Clinician</span>
           </Link>
 
           <button
             onClick={handleSpeakNow}
             disabled={!message.trim()}
-            className="flex-1 sm:flex-none px-5 py-2.5 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 disabled:opacity-40 text-white rounded-xl flex items-center justify-center gap-2 font-bold text-xs shadow-md transition-all active:scale-95"
+            className="flex-1 sm:flex-none px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white rounded-xl flex items-center justify-center gap-2 font-bold text-xs shadow-sm transition-all active:scale-95"
           >
             <Volume2 className="w-4 h-4" />
             <span>Speak Out Loud</span>
