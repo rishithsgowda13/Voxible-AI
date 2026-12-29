@@ -277,7 +277,7 @@ export function AdaptiveFeedbackWidget() {
                     <div>
                       <span className="text-purple-700 text-xs font-bold uppercase tracking-wider block">AI Branching Diagnostic:</span>
                       <span className="text-xs text-purple-950 font-semibold">
-                        Addressing: "{primaryChallenge}"
+                        Addressing: &ldquo;{primaryChallenge}&rdquo;
                       </span>
                     </div>
                     <span className="text-[10px] bg-purple-200 text-purple-900 px-2 py-0.5 rounded font-mono font-bold">

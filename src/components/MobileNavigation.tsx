@@ -24,11 +24,11 @@ function MobileNavItem({ href, current, icon, label }: { href: string; current: 
     <Link 
       href={href}
       className={`flex flex-col items-center justify-center w-full h-full space-y-1 ${
-        current ? 'text-teal-700' : 'text-gray-500 hover:text-gray-900'
+        current ? 'text-emerald-700' : 'text-gray-500 hover:text-gray-900'
       }`}
       aria-current={current ? 'page' : undefined}
     >
-      <div className={`${current ? 'bg-teal-100' : ''} p-1.5 rounded-full transition-colors`}>
+      <div className={`${current ? 'bg-emerald-100' : ''} p-1.5 rounded-full transition-colors`}>
         {icon}
       </div>
       <span className="text-[10px] font-medium">{label}</span>

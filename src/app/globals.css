@@ -35,6 +35,46 @@ body {
     --background: #000000;
     --foreground: #ffffff;
     --color-teal-600: #00ffff;
-    --color-teal-50: #222222;
+    --color-teal-50: #111111;
+    background-color: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  .high-contrast body,
+  .high-contrast main,
+  .high-contrast section,
+  .high-contrast aside,
+  .high-contrast div[class*="bg-white"],
+  .high-contrast div[class*="bg-slate-50"] {
+    background-color: #0a0a0a !important;
+    color: #ffffff !important;
+    border-color: #facc15 !important;
+  }
+
+  .high-contrast p,
+  .high-contrast span,
+  .high-contrast h1,
+  .high-contrast h2,
+  .high-contrast h3,
+  .high-contrast label {
+    color: #ffffff !important;
+  }
+
+  .high-contrast a:focus-visible,
+  .high-contrast button:focus-visible,
+  .high-contrast input:focus-visible,
+  .high-contrast textarea:focus-visible,
+  .high-contrast select:focus-visible {
+    outline: 3px solid #facc15 !important;
+    outline-offset: 2px !important;
+  }
+
+  .reduced-motion *,
+  .reduced-motion *::before,
+  .reduced-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

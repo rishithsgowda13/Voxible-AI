@@ -3,8 +3,8 @@ import "./globals.css";
 import { AppProvider } from "../context/AppContext";
 
 export const metadata: Metadata = {
-  title: "VoxAble AI — Online Adaptive Speech & Hearing Platform",
-  description: "VoxAble AI: Online AI-Assisted Adaptive Communication Platform for Speech and Hearing Accessibility",
+  title: "Voxible AI — Online Adaptive Speech & Hearing Platform",
+  description: "Voxible AI: Online AI-Assisted Adaptive Communication Platform for Speech and Hearing Accessibility",
   icons: {
     icon: "/favicon.svg",
   },

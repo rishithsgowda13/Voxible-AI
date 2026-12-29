@@ -327,7 +327,7 @@ export function AmbientResponsePanel() {
                   <span>{item.timestamp}</span>
                 </div>
                 <p className="font-semibold text-xs leading-relaxed">
-                  "{item.text}"
+                  &ldquo;{item.text}&rdquo;
                 </p>
                 {item.glosses && item.glosses.length > 0 && item.sender === 'partner' && (
                   <div className="flex flex-wrap gap-1 mt-0.5 pt-1 border-t border-slate-100">
@@ -345,7 +345,7 @@ export function AmbientResponsePanel() {
             {liveAmbientTranscript && (
               <div className="bg-emerald-100/70 border border-emerald-300 p-2.5 rounded-xl text-xs text-emerald-950 flex items-center gap-2 animate-pulse self-start max-w-[92%]">
                 <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
-                <span className="font-medium italic">"{liveAmbientTranscript}..."</span>
+                <span className="font-medium italic">&ldquo;{liveAmbientTranscript}...&rdquo;</span>
               </div>
             )}
 

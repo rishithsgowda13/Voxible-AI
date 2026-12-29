@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
-import { Volume2, Send, AlertTriangle, Sparkles, RefreshCw, Layers } from 'lucide-react';
+import { Volume2, Send, AlertTriangle, Sparkles, RefreshCw } from 'lucide-react';
 
 export function BidirectionalHub() {
   const { 
@@ -15,7 +15,6 @@ export function BidirectionalHub() {
     setTriggerFailureRecovery 
   } = useAppContext();
 
-  const [partnerInput, setPartnerInput] = useState('');
   const [userInput, setUserInput] = useState('');
   const [isSimulatingPartner, setIsSimulatingPartner] = useState(false);
 
@@ -192,7 +191,7 @@ export function BidirectionalHub() {
                 onClick={() => handleSendUserMessage(phrase)}
                 className="text-xs bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 px-3 py-1.5 rounded-full transition-colors"
               >
-                "{phrase}"
+                &ldquo;{phrase}&rdquo;
               </button>
             ))}
           </div>

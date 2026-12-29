@@ -18,7 +18,7 @@ export function AppHeader() {
             <HeartPulse className="w-5 h-5 text-emerald-700" aria-hidden="true" />
           </div>
           <div>
-            <span className="font-extrabold text-xl tracking-tight text-white">VoxAble <span className="text-emerald-200">AI</span></span>
+            <span className="font-extrabold text-xl tracking-tight text-white">Voxible <span className="text-emerald-200">AI</span></span>
             <span className="hidden sm:inline-block ml-2.5 text-[10px] font-bold bg-emerald-900/80 text-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-700">
               Adaptive Assistant
             </span>

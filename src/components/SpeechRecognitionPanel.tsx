@@ -2,25 +2,45 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
-import { Mic, Square, AlertCircle, RefreshCw } from 'lucide-react';
+import { Mic, Square, AlertCircle } from 'lucide-react';
+
+interface SpeechRecognitionWindow {
+  SpeechRecognition?: new () => SpeechRecognitionInstance;
+  webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+}
+
+interface SpeechRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+}
 
 export function SpeechRecognitionPanel() {
-  const { setMessage, message, language } = useAppContext();
+  const { setMessage, language } = useAppContext();
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSupported, setIsSupported] = useState(true);
   
-  // Need any for SpeechRecognition since it's not standard in all TS types
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const SpeechRecognition = (window as unknown as any).SpeechRecognition || (window as unknown as any).webkitSpeechRecognition;
+      const win = window as unknown as SpeechRecognitionWindow;
+      const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition;
       
       if (!SpeechRecognition) {
-        // eslint-disable-next-line
-        setIsSupported(false);
+        queueMicrotask(() => setIsSupported(false));
         return;
       }
 
@@ -33,8 +53,7 @@ export function SpeechRecognitionPanel() {
         setError(null);
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event: SpeechRecognitionEventLike) => {
         let currentTranscript = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
@@ -48,8 +67,7 @@ export function SpeechRecognitionPanel() {
         }
       };
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      recognition.onerror = (event: any) => {
+      recognition.onerror = (event: { error: string }) => {
         if (event.error === 'not-allowed') {
           setError('Microphone access denied. Please enable it in your browser settings.');
         } else if (event.error === 'no-speech') {

@@ -67,6 +67,30 @@ interface AppContextType {
   applyOtaUpdate: (scenario: 'Missing Words' | 'Speed' | 'Confusing Layout' | 'Noise Interference', customInput?: string) => void;
 }
 
+interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+}
+
+interface SpeechRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  lang: string;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+interface SpeechRecognitionWindow {
+  SpeechRecognition?: new () => SpeechRecognitionInstance;
+  webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+}
+
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const BASE_SEED_TIME = 1710000000000;
@@ -151,8 +175,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isAmbientListening, setIsAmbientListening] = useState(true);
   const [liveAmbientTranscript, setLiveAmbientTranscript] = useState('');
   const [ambientError, setAmbientError] = useState<string | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const ambientRecognitionRef = React.useRef<any>(null);
+  const ambientRecognitionRef = React.useRef<SpeechRecognitionInstance | null>(null);
   const restartTimerRef = React.useRef<NodeJS.Timeout | null>(null);
   
   const [painReport, setPainReport] = useState<PainReport>({
@@ -454,15 +477,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const SpeechRecognition = (window as unknown as any).SpeechRecognition || (window as unknown as any).webkitSpeechRecognition;
+    const win = window as unknown as SpeechRecognitionWindow;
+    const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      setAmbientError('Web Speech API is not supported in this browser. Please use Chrome, Edge, or Safari.');
+      queueMicrotask(() => {
+        setAmbientError('Web Speech API is not supported in this browser. Please use Chrome, Edge, or Safari.');
+      });
       return;
     }
 
-    let recognition: any = null;
+    let recognition: SpeechRecognitionInstance | null = null;
     let isActive = true;
 
     const startListening = () => {
@@ -470,7 +495,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       try {
         if (ambientRecognitionRef.current) {
-          try { ambientRecognitionRef.current.abort(); } catch (_) {}
+          try { ambientRecognitionRef.current.abort(); } catch {}
         }
 
         recognition = new SpeechRecognition();
@@ -492,7 +517,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setAmbientError(null);
         };
 
-        recognition.onresult = (event: any) => {
+        recognition.onresult = (event: SpeechRecognitionEventLike) => {
           // If the device is currently synthesizing user audio, ignore incoming mic feedback
           if (isSpeakingTtsRef.current) {
             return;
@@ -507,7 +532,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
               // Check if this audio matches user's recent synthesized speech (full or word-level overlap)
               const normalizedTranscript = lowerCleaned.replace(/[^a-z0-9\s]/g, '');
-              const transcriptWords = normalizedTranscript.split(/\s+/).filter(w => w.length > 2);
+              const transcriptWords = normalizedTranscript.split(/\s+/).filter((w: string) => w.length > 2);
 
               const isSelfEcho = recentlySynthesizedRef.current.some(item => {
                 // Direct match or substring containment
@@ -521,7 +546,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
                 // Word-level overlap (catches partial STT hearing during TTS playback)
                 if (transcriptWords.length > 0 && item.words.length > 0) {
-                  const commonWords = transcriptWords.filter(w => item.words.includes(w));
+                  const commonWords = transcriptWords.filter((w: string) => item.words.includes(w));
                   if (commonWords.length >= Math.ceil(transcriptWords.length * 0.5)) {
                     return true;
                   }
@@ -568,7 +593,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }
         };
 
-        recognition.onerror = (event: any) => {
+        recognition.onerror = (event: { error: string }) => {
           if (event.error === 'not-allowed') {
             setAmbientError('Microphone permission denied. Please allow microphone access in your browser settings.');
           } else if (event.error === 'no-speech') {
@@ -635,35 +660,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Load persistent settings & telemetry metrics
   useEffect(() => {
-    try {
-      const savedLang = localStorage.getItem('voxable_lang') as Language;
-      if (savedLang) setLanguage(savedLang);
-      
-      const savedHC = localStorage.getItem('voxable_hc');
-      if (savedHC) setHighContrast(savedHC === 'true');
-      
-      const savedTS = localStorage.getItem('voxable_ts') as 'normal' | 'large' | 'xlarge';
-      if (savedTS) setTextSize(savedTS);
-      
-      const savedRM = localStorage.getItem('voxable_rm');
-      if (savedRM) setReducedMotion(savedRM === 'true');
+    queueMicrotask(() => {
+      try {
+        const savedLang = localStorage.getItem('voxable_lang') as Language;
+        if (savedLang) setLanguage(savedLang);
+        
+        const savedHC = localStorage.getItem('voxable_hc');
+        if (savedHC) setHighContrast(savedHC === 'true');
+        
+        const savedTS = localStorage.getItem('voxable_ts') as 'normal' | 'large' | 'xlarge';
+        if (savedTS) setTextSize(savedTS);
+        
+        const savedRM = localStorage.getItem('voxable_rm');
+        if (savedRM) setReducedMotion(savedRM === 'true');
 
-      const savedMetrics = localStorage.getItem('voxable_usage_metrics');
-      if (savedMetrics) {
-        const parsed = JSON.parse(savedMetrics);
-        if (parsed && typeof parsed === 'object') {
-          setUsageInteractions(parsed);
+        const savedMetrics = localStorage.getItem('voxable_usage_metrics');
+        if (savedMetrics) {
+          const parsed = JSON.parse(savedMetrics);
+          if (parsed && typeof parsed === 'object') {
+            setUsageInteractions(parsed);
+          }
         }
-      }
 
-      const savedFeedback = localStorage.getItem('voxable_feedback_logs');
-      if (savedFeedback) {
-        const parsed = JSON.parse(savedFeedback);
-        if (Array.isArray(parsed)) {
-          setSurveyFeedbackLogs(parsed);
+        const savedFeedback = localStorage.getItem('voxable_feedback_logs');
+        if (savedFeedback) {
+          const parsed = JSON.parse(savedFeedback);
+          if (Array.isArray(parsed)) {
+            setSurveyFeedbackLogs(parsed);
+          }
         }
-      }
-    } catch (_) {}
+      } catch {}
+    });
   }, []);
 
   useEffect(() => {
@@ -677,6 +704,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.classList.add('high-contrast');
       } else {
         document.documentElement.classList.remove('high-contrast');
+      }
+
+      if (reducedMotion) {
+        document.documentElement.classList.add('reduced-motion');
+      } else {
+        document.documentElement.classList.remove('reduced-motion');
       }
       
       if (textSize === 'large' || largeAccessibilityMode) {

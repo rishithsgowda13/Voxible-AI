@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useAppContext } from '../context/AppContext';
-import { Sparkles, TrendingUp, Volume2, Clock, Zap, RefreshCw } from 'lucide-react';
+import { Volume2, Zap, RefreshCw } from 'lucide-react';
 import { phrases } from '../data/phrases';
 
 export function AdaptivePhraseEngine() {
@@ -16,20 +16,14 @@ export function AdaptivePhraseEngine() {
     largeAccessibilityMode
   } = useAppContext();
 
-  const [currentTime, setCurrentTime] = React.useState<number | null>(null);
-
-  React.useEffect(() => {
-    setCurrentTime(Date.now());
-  }, [usageInteractions]);
-
   // Dynamic Frequency-Recency Weighting Algorithm:
   // Score = FrequencyCount * 2.0 + RecencyFactor
   const rankedPhrases = React.useMemo(() => {
-    const now = currentTime ?? 0;
     const interactionList = Object.values(usageInteractions);
+    const latestTimestamp = interactionList.reduce((max, item) => Math.max(max, item.lastUsedTimestamp), 0);
 
     const scoredList = interactionList.map((item) => {
-      const minutesAgo = Math.max(0, (now - item.lastUsedTimestamp) / (1000 * 60));
+      const minutesAgo = Math.max(0, (latestTimestamp - item.lastUsedTimestamp) / (1000 * 60));
       const recencyBonus = Math.max(0, 8 * Math.exp(-minutesAgo / 45));
       const contextBonus = item.context === currentContext ? 4 : 0;
       const aiBonus = item.isAiGenerated ? 12 : 0; // AI generated phrases get elevated immediately

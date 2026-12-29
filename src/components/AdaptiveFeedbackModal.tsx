@@ -210,7 +210,7 @@ export function AdaptiveFeedbackModal() {
               <div className="bg-purple-50 border border-purple-200 p-3.5 rounded-xl flex items-center gap-2.5">
                 <span className="text-purple-700 text-xs font-bold uppercase tracking-wider">AI Context Aware:</span>
                 <span className="text-xs text-purple-900">
-                  Targeting friction category: <strong>"{primaryChallenge}"</strong>
+                  Targeting friction category: <strong>&ldquo;{primaryChallenge}&rdquo;</strong>
                 </span>
               </div>
 
@@ -317,7 +317,7 @@ export function AdaptiveFeedbackModal() {
                         </div>
                         <p className="text-slate-600 mt-0.5">{log.dynamicFollowUpChoice}</p>
                         {log.freeformNote && (
-                          <p className="text-slate-400 italic mt-0.5">Note: "{log.freeformNote}"</p>
+                          <p className="text-slate-400 italic mt-0.5">Note: &ldquo;{log.freeformNote}&rdquo;</p>
                         )}
                       </div>
                     ))}

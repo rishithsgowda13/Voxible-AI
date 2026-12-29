@@ -162,7 +162,7 @@ export function QuickPhraseGrid() {
               <p className={`font-bold leading-snug tracking-tight text-gray-900 group-hover:text-emerald-900 transition-colors ${
                 largeAccessibilityMode ? 'text-base' : 'text-sm'
               }`}>
-                "{displayText}"
+                &ldquo;{displayText}&rdquo;
               </p>
 
               {language !== 'en' && (
@@ -198,7 +198,7 @@ export function QuickPhraseGrid() {
                   onClick={() => handlePhraseSelect(phrase.text, uniText, phrase.glosses)}
                   className="p-3 bg-white hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300 rounded-xl text-left flex items-center justify-between transition-colors text-xs text-gray-700 shadow-xs"
                 >
-                  <span className="font-semibold truncate pr-2">"{uniText}"</span>
+                  <span className="font-semibold truncate pr-2">&ldquo;{uniText}&rdquo;</span>
                   <Volume2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 </button>
               );

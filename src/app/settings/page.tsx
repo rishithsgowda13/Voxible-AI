@@ -19,10 +19,10 @@ export default function SettingsPage() {
       <AppHeader />
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-8 pb-24 md:pb-8">
         <div className="flex items-center gap-3 mb-8">
-          <div className="bg-teal-100 p-2 rounded-xl text-teal-700">
+          <div className="bg-emerald-100 p-2 rounded-xl text-emerald-700">
             <Settings2 className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-800">Accessibility & Settings</h1>
+          <h1 className="text-2xl font-bold text-gray-800">Accessibility &amp; Settings</h1>
         </div>
 
         <div className="space-y-6">
@@ -36,7 +36,7 @@ export default function SettingsPage() {
             <div className="space-y-3">
               <p className="text-sm text-gray-500 mb-2">Select your preferred communication language. Note that speech recognition accuracy varies by browser and language.</p>
               
-              <div className="grid sm:grid-cols-3 gap-3">
+              <div className="grid sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 <LanguageButton 
                   id="en" 
                   label="English" 
@@ -45,7 +45,7 @@ export default function SettingsPage() {
                 />
                 <LanguageButton 
                   id="hi" 
-                  label="Hindi (हिंदी)" 
+                  label="Hindi (हिन्दी)" 
                   current={language} 
                   onClick={() => setLanguage('hi')} 
                 />
@@ -54,6 +54,18 @@ export default function SettingsPage() {
                   label="Kannada (ಕನ್ನಡ)" 
                   current={language} 
                   onClick={() => setLanguage('kn')} 
+                />
+                <LanguageButton 
+                  id="es" 
+                  label="Español" 
+                  current={language} 
+                  onClick={() => setLanguage('es')} 
+                />
+                <LanguageButton 
+                  id="te" 
+                  label="Telugu (తెలుగు)" 
+                  current={language} 
+                  onClick={() => setLanguage('te')} 
                 />
               </div>
             </div>
@@ -80,7 +92,7 @@ export default function SettingsPage() {
                       checked={highContrast}
                       onChange={(e) => setHighContrast(e.target.checked)}
                     />
-                    <div className={`block w-14 h-8 rounded-full transition-colors ${highContrast ? 'bg-teal-600' : 'bg-gray-200'}`}></div>
+                    <div className={`block w-14 h-8 rounded-full transition-colors ${highContrast ? 'bg-emerald-600' : 'bg-gray-200'}`}></div>
                     <div className={`absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform ${highContrast ? 'transform translate-x-6' : ''}`}></div>
                   </div>
                 </label>
@@ -98,7 +110,7 @@ export default function SettingsPage() {
                       onClick={() => setTextSize(size)}
                       className={`flex-1 py-2 text-center rounded-lg text-sm font-medium transition-all ${
                         textSize === size 
-                          ? 'bg-white text-teal-700 shadow-sm' 
+                          ? 'bg-white text-emerald-700 shadow-sm' 
                           : 'text-gray-600 hover:text-gray-900'
                       }`}
                     >
@@ -129,7 +141,7 @@ export default function SettingsPage() {
                   checked={reducedMotion}
                   onChange={(e) => setReducedMotion(e.target.checked)}
                 />
-                <div className={`block w-14 h-8 rounded-full transition-colors ${reducedMotion ? 'bg-teal-600' : 'bg-gray-200'}`}></div>
+                <div className={`block w-14 h-8 rounded-full transition-colors ${reducedMotion ? 'bg-emerald-600' : 'bg-gray-200'}`}></div>
                 <div className={`absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform ${reducedMotion ? 'transform translate-x-6' : ''}`}></div>
               </div>
             </label>
@@ -155,10 +167,10 @@ function LanguageButton({
   return (
     <button
       onClick={onClick}
-      className={`px-4 py-3 rounded-xl border text-center font-medium transition-all focus-visible:outline-teal-500 ${
+      className={`px-4 py-3 rounded-xl border text-center font-medium transition-all focus-visible:outline-emerald-500 ${
         current === id
-          ? 'bg-teal-50 border-teal-500 text-teal-800 shadow-sm'
-          : 'bg-white border-gray-200 text-gray-600 hover:border-teal-300 hover:bg-gray-50'
+          ? 'bg-emerald-50 border-emerald-500 text-emerald-800 shadow-sm'
+          : 'bg-white border-gray-200 text-gray-600 hover:border-emerald-300 hover:bg-gray-50'
       }`}
     >
       {label}

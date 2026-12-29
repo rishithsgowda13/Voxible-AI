@@ -13,10 +13,10 @@ import { AdaptivePhraseEngine } from '../../components/AdaptivePhraseEngine';
 import { AdaptiveFeedbackWidget } from '../../components/AdaptiveFeedbackWidget';
 import { AmbientResponsePanel } from '../../components/AmbientResponsePanel';
 import { useAppContext } from '../../context/AppContext';
-import { PhoneCall, HeartHandshake, ShieldAlert, Sparkles, Activity } from 'lucide-react';
+import { PhoneCall, HeartHandshake, Sparkles } from 'lucide-react';
 
 export default function PatientPage() {
-  const { currentMode, currentContext, setMessage, addDialogueMessage, setIsFeedbackModalOpen } = useAppContext();
+  const { currentMode, currentContext, setMessage, addDialogueMessage } = useAppContext();
 
   const handleTriggerEmergency = (phrase: string) => {
     setMessage(phrase);
@@ -43,12 +43,12 @@ export default function PatientPage() {
         - LEFT SIDEBAR: Communication Environments Navigation
         - RIGHT MAIN VIEWPORT: Corresponding Questions, Adaptive Phrases, & Live Composer
       */}
-      <div className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6 items-start">
+      <div className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-8 flex flex-col lg:flex-row gap-6 items-start">
         
         {/* ========================================================
             LEFT SIDEBAR: Communication Environments Navbar (Green / White)
             ======================================================== */}
-        <aside className="w-full lg:w-72 xl:w-80 shrink-0 bg-white border border-gray-200 rounded-3xl p-4 shadow-sm sticky top-20 flex flex-col gap-4">
+        <aside className="w-full lg:w-72 xl:w-80 shrink-0 bg-white border border-gray-200 rounded-3xl p-4 shadow-sm lg:sticky lg:top-20 flex flex-col gap-4">
           <ContextSelector />
 
           {/* Quick Critical Distress Beacon if Emergency is selected */}
@@ -166,7 +166,7 @@ export default function PatientPage() {
                 </div>
 
                 {/* Right Section: Frequently Used By You (Col 8 to 12) */}
-                <div className="xl:col-span-5 flex flex-col gap-5 sticky top-20">
+                <div className="xl:col-span-5 flex flex-col gap-5 xl:sticky xl:top-20">
                   <AdaptivePhraseEngine />
                 </div>
               </div>
