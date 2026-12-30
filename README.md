@@ -1,148 +1,168 @@
-# Voxible AI
+<div align="center">
+  <img src="./public/favicon.svg" alt="Voxible AI Logo" width="72" height="72" />
+  <h1>Voxible AI</h1>
+  <p><strong>AI-assisted adaptive communication for speech and hearing accessibility</strong></p>
+  <p>
+    A Next.js bidirectional communication workspace combining live speech transcription, rule-based ASL sign gloss cues,
+    browser text-to-speech, predictive typing, and a frequency-ranked AAC phrase engine.
+  </p>
 
-**Online AI-Assisted Adaptive Communication Platform for Speech and Hearing Accessibility**
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-16.4-000000?style=flat-square&logo=nextdotjs" alt="Next.js 16.4" />
+    <img src="https://img.shields.io/badge/React-19.3-61DAFB?style=flat-square&logo=react&logoColor=000" alt="React 19.3" />
+    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=fff" alt="TypeScript 5" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=fff" alt="Tailwind CSS 4" />
+    <img src="https://img.shields.io/badge/Web_Speech_API-STT_%26_TTS-059669?style=flat-square" alt="Web Speech API" />
+    <img src="https://img.shields.io/badge/Supabase-Optional_Telemetry-3ECF8E?style=flat-square&logo=supabase&logoColor=fff" alt="Supabase" />
+  </p>
+</div>
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.4-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.3-61DAFB?style=flat-square&logo=react&logoColor=000)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=fff)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=fff)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-Postgres_%26_Realtime-3ECF8E?style=flat-square&logo=supabase&logoColor=fff)](https://supabase.com/)
+---
 
-Voxible AI bridges the communication gap between Deaf, Hard of Hearing (HoH), and non-speaking individuals and the hearing world. Instead of relying on static offline phrasebooks, it provides a responsive, cloud-ready bidirectional workspace combining real-time speech transcription, ASL sign gloss cues, neural text-to-speech, predictive typing, and a self-adapting AAC phrase engine.
+## Problem & Solution
+
+Deaf, Hard of Hearing (HoH), and non-speaking individuals often face fragmented assistive tools—separate apps for speech-to-text, text-to-speech, and multi-level Augmentative and Alternative Communication (AAC) menus that require excessive tapping in time-sensitive settings.
+
+**Voxible AI** provides a unified, bidirectional web workspace (`/patient`) tailored for everyday conversations, hospital care, classrooms, and emergencies:
+- **Incoming speech** is transcribed continuously via the browser's Web Speech API, filtered for self-echo, paired with rule-based ASL sign glosses, and matched with context-aware quick replies.
+- **Outgoing responses** can be composed with predictive word/bi-gram suggestions, selected from environment-specific AAC cards, or triggered from a frequency-recency ranked quick bar and spoken aloud via `speechSynthesis`.
 
 ---
 
 ## Key Features
 
-- **Live Bidirectional Stream & ASL Glossing**
-  - Captures nearby spoken dialogue via the Web Speech API with self-echo filtering and displays live transcripts alongside ASL sign gloss cues (`[GOOD]`, `[MORNING]`, `[HOW]`, `[YOU]`).
-  - Converts typed or tapped responses into natural browser speech synthesis (TTS) with instant fallback chips when recognition confidence drops below 75%.
-- **Continuous Ambient Listener & Context-Aware Quick Replies**
-  - Listens to nearby conversation in real time and surfaces contextually relevant one-tap reply suggestions that automatically localize to the selected language.
-- **Self-Adapting AAC Phrase Engine**
-  - Dynamically ranks frequently and recently used phrases by environment (`Conversation`, `Reception Desk`, `Doctor Consultation`, `Nurse & Inpatient Care`, `Pharmacy Dispensary`, `Classroom & Lecture`, `Emergency Distress`, and `General Daily Life`) to minimize navigation taps.
-- **Hospital Pain & Symptom Mapping**
-  - Dedicated 0–10 visual pain scale, anatomical body-region selector, and clinical symptom presets for fast, unambiguous bedside communication.
-- **Multilingual & WCAG Accessibility Support**
-  - Supports **English (`en`)**, **Hindi (`hi`)**, **Kannada (`kn`)**, **Spanish (`es`)**, and **Telugu (`te`)**.
-  - Includes **High Contrast Mode**, **Text Size scaling** (`normal`, `large`, `xlarge`), and **Reduced Motion** preferences persisted locally.
-- **Adaptive Micro-Survey & OTA UI Optimization**
-  - Built-in 3-step feedback workflow that logs communication friction and dynamically adjusts layout ergonomics or injects custom vocabulary.
+- **Continuous Ambient Listener & Self-Echo Filtering**: Uses `SpeechRecognition` / `webkitSpeechRecognition` (`AppContext`) to transcribe nearby speech in real time while filtering out audio echoed from the device's own TTS playback.
+- **Bidirectional Dialogue Stream & Failure Recovery**: Displays two-way dialogue with confidence badges and rule-based ASL sign gloss tokens (stopword-filtered uppercase keywords). Includes a simulated partner speech mode and automatic fallback chips when confidence drops below `75%`.
+- **Browser Text-to-Speech (TTS)**: Speaks typed messages, AAC cards, pain reports, and emergency alerts aloud using `window.speechSynthesis`.
+- **Rule-Based Predictive Composer & Quick Replies**:
+  - `MessageEditor` provides prefix matching and bi-gram next-word suggestions from a local clinical/conversational corpus and recent dialogue.
+  - `AmbientResponsePanel` surfaces rule-based quick replies matched to the latest spoken phrase, localized across 5 languages.
+- **Self-Adapting AAC Phrase Engine**: Ranks phrases client-side by usage count, recency, active environment, and custom-added status across 8 contexts (`Conversation`, `Reception`, `Doctor`, `Nurse`, `Pharmacy`, `Classroom`, `Emergency`, `General`).
+- **Hospital Pain & Symptom Map**: Interactive `0–10` pain scale, 6 anatomical regions, and clinical symptom presets that generate structured bedside reports.
+- **Multilingual & Accessibility Controls**: Supports English (`en`), Hindi (`hi`), Kannada (`kn`), Spanish (`es`), and Telugu (`te`), plus persistent High Contrast mode, Text Size scaling (`normal`, `large`, `xlarge`), and Reduced Motion.
+- **Adaptive Micro-Survey & Simulated OTA Patch**: A 3-step feedback modal logs friction telemetry and runs a simulated 3.5-second Over-The-Air (OTA) UI adjustment (flattening layout, enlarging targets, or injecting custom phrases locally).
+- **Optional Supabase Cloud Sync**: Syncs dialogue messages, adaptive phrase counts, pain reports, and survey logs to PostgreSQL when Supabase credentials are configured, with automatic `localStorage` fallback.
 
 ---
 
-## Tech Stack
+## System Architecture
 
-| Layer | Technology |
-| :--- | :--- |
-| **Framework** | Next.js 16.4 (App Router, Turbopack) |
-| **UI & Styling** | React 19.3, Tailwind CSS v4, Lucide React |
-| **Language** | TypeScript 5 |
-| **Speech & Audio** | Web Speech API (`SpeechRecognition` & `speechSynthesis`) |
-| **Backend & Telemetry** | Supabase (`@supabase/supabase-js`) with local fallback |
+```mermaid
+flowchart LR
+    subgraph Input["User & Environment Input"]
+        Mic["Nearby Speech (Mic)"]
+        Type["Text Composer & AAC Cards"]
+        Pain["Pain Map & Feedback Survey"]
+    end
+
+    subgraph Core["Client Engine (AppContext & Components)"]
+        STT["Web Speech STT + Echo Filter"]
+        Pred["Rule-Based Predictor & Gloss Tagger"]
+        Rank["Frequency-Recency AAC Ranker"]
+    end
+
+    subgraph Storage["Persistence & Optional Cloud"]
+        Local["Browser localStorage"]
+        Supa["Supabase Postgres (Optional)"]
+    end
+
+    subgraph Output["Accessible Output"]
+        Stream["Live Transcript + ASL Glosses"]
+        Replies["Localized Quick Replies"]
+        TTS["Web Speech TTS Audio"]
+    end
+
+    Mic --> STT
+    Type --> Pred
+    Type --> Rank
+    Pain --> Core
+
+    STT --> Stream
+    STT --> Replies
+    Pred --> TTS
+    Rank --> TTS
+
+    Core --> Local
+    Core -.-> Supa
+```
 
 ---
 
 ## Project Structure
 
 ```text
-├── public/                     # Static assets & SVG icons
+├── public/                     # Favicon SVG and static assets
 ├── src/
 │   ├── app/
 │   │   ├── about/page.tsx      # Platform overview, safety & privacy boundaries
-│   │   ├── patient/page.tsx    # Main adaptive communication workspace
+│   │   ├── patient/page.tsx    # Main bidirectional AAC & environment workspace
 │   │   ├── settings/page.tsx   # Language, contrast, text size & motion settings
-│   │   ├── globals.css         # Tailwind v4 theme, high-contrast & reduced-motion rules
-│   │   ├── layout.tsx          # Root layout & AppProvider wrapper
+│   │   ├── globals.css         # Tailwind v4 theme, high-contrast & reduced-motion styles
+│   │   ├── layout.tsx          # Root layout & AppProvider
 │   │   └── page.tsx            # Landing page
-│   ├── components/             # Modular UI & communication components
-│   │   ├── AdaptiveFeedbackModal.tsx
-│   │   ├── AdaptiveFeedbackWidget.tsx
-│   │   ├── AdaptivePhraseEngine.tsx
-│   │   ├── AIUpdateOverlay.tsx
-│   │   ├── AmbientResponsePanel.tsx
-│   │   ├── AppHeader.tsx
-│   │   ├── BidirectionalHub.tsx
-│   │   ├── CommunicationModeTabs.tsx
-│   │   ├── ContextSelector.tsx
-│   │   ├── HospitalPainMap.tsx
-│   │   ├── MessageEditor.tsx
-│   │   ├── MobileNavigation.tsx
-│   │   ├── QuickPhraseGrid.tsx
-│   │   ├── SpeechRecognitionPanel.tsx
-│   │   └── TextToSpeechButton.tsx
+│   ├── components/             # UI modules (BidirectionalHub, AmbientResponsePanel,
+│   │                           # MessageEditor, AdaptivePhraseEngine, HospitalPainMap, etc.)
 │   ├── context/
-│   │   └── AppContext.tsx      # Global state, speech engine, local persistence & telemetry
+│   │   └── AppContext.tsx      # Global state, Web Speech STT/TTS, localStorage & Supabase sync
 │   ├── data/
-│   │   └── phrases.ts          # Multilingual AAC phrase bank across environments
+│   │   └── phrases.ts          # Pre-configured multilingual AAC phrases & glosses
 │   ├── lib/
-│   │   └── supabase.ts         # Supabase client & telemetry sync helpers
+│   │   └── supabase.ts         # Supabase client & telemetry service
 │   └── types/
-│       └── index.ts            # Shared TypeScript interfaces & union types
-├── supabase_schema.sql         # PostgreSQL tables, RLS policies & realtime setup
-├── .env.example                # Environment variable template
-└── package.json
+│       └── index.ts            # Shared TypeScript types
+├── supabase_schema.sql         # PostgreSQL schema, RLS policies & realtime publications
+├── .env.example                # Optional Supabase environment variable template
+└── package.json                # Dependencies & scripts
 ```
 
 ---
 
-## Getting Started
+## Getting Started (Local Setup)
 
 ### Prerequisites
+- **Node.js** 18.18+ (20+ recommended) and **npm**
+- **Chrome**, **Edge**, or **Safari** (required for Web Speech API `SpeechRecognition` and `speechSynthesis`)
 
-- **Node.js** 18.18+ (or 20+ recommended)
-- **npm** (comes with Node.js)
-- A Chromium-based browser (Chrome or Edge) or Safari for Web Speech API support
-
-### 1. Clone the Repository
-
+### 1. Clone the repository
 ```bash
 git clone https://github.com/rishithsgowda13/Voxible-AI.git
 cd Voxible-AI
 ```
 
-### 2. Install Dependencies
-
+### 2. Install dependencies
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables (Optional)
-
-Voxible AI works out of the box with local browser persistence. To enable Supabase cloud telemetry and realtime sync, copy `.env.example` to `.env.local` and add your Supabase project credentials:
-
+### 3. Configure environment variables (optional)
+Voxible AI runs out of the box using browser `localStorage`. To enable Supabase cloud telemetry:
 ```bash
 cp .env.example .env.local
 ```
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`, then run [`supabase_schema.sql`](./supabase_schema.sql) in your Supabase SQL Editor.
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
-
-If using Supabase, run [`supabase_schema.sql`](./supabase_schema.sql) in the Supabase SQL Editor to create the `dialogue_sessions`, `dialogue_messages`, `adaptive_phrases`, `clinical_pain_reports`, and `survey_feedback_logs` tables along with Row Level Security and Realtime publications.
-
-### 4. Run the Development Server
-
+### 4. Start the development server
 ```bash
 npm run dev
 ```
+Open [http://localhost:3000](http://localhost:3000) and click **Launch Assistant** to open `/patient`.
 
-Open [http://localhost:3000](http://localhost:3000) in your browser and select **Launch Assistant** to open `/patient`.
-
----
-
-## Available Scripts
-
-| Command | Description |
-| :--- | :--- |
-| `npm run dev` | Starts the Next.js development server |
-| `npm run build` | Creates an optimized production build and runs TypeScript checks |
-| `npm run start` | Runs the compiled production server |
-| `npm run lint` | Runs ESLint across the codebase |
+### Available Scripts
+- `npm run dev` — Start the Next.js development server
+- `npm run build` — Build for production and run TypeScript checks
+- `npm run start` — Start the production server
+- `npm run lint` — Run ESLint
 
 ---
 
-## Safety & Privacy Notice
+## Documentation & License
 
-Voxible AI is strictly a **non-clinical assistive communication bridge**. It does not diagnose medical conditions, prescribe treatments, or replace certified speech-language pathologists, medical interpreters, or emergency triage personnel. User preferences and phrase frequency metrics are stored locally on the client device unless cloud telemetry is explicitly configured via Supabase.
+- **Database Schema:** [`supabase_schema.sql`](./supabase_schema.sql)
+- **Ideation & Pitch Deck:** [`PITCH_DECK.md`](./PITCH_DECK.md)
+- **License:** [MIT](./LICENSE)
+
+---
+
+## Screenshots / Demo
+
+<!-- TODO: Add screenshots or 5-second demo GIF in ./assets/ -->
