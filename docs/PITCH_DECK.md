@@ -94,9 +94,6 @@ $$\text{Intent} \longrightarrow \text{Expression} \longrightarrow \text{Transmis
 ---
 
 ## Slide 6: Prototype Showcase — Bidirectional Hub & Adaptive Engine
-*(Images only as requested for presentation deck)*
-
-![VoxAble AI Bidirectional Dialogue & Adaptive Phrase Engine Prototype](file:///c:/Projects/Forge Nexus Ideathon/prototype_screen_main.jpg)
 
 * **Key Elements Highlighted:**
   - Real-time cloud speech-to-text with ASL visual sign gloss tokens.
@@ -107,9 +104,6 @@ $$\text{Intent} \longrightarrow \text{Expression} \longrightarrow \text{Transmis
 ---
 
 ## Slide 7: Prototype Showcase — Hospital, Pain Mapping & Emergency
-*(Images only as requested for presentation deck)*
-
-![VoxAble AI Hospital Symptom & Emergency Mode Prototype](file:///c:/Projects/Forge Nexus Ideathon/prototype_screen_hospital.jpg)
 
 * **Key Elements Highlighted:**
   - 10-point visual pain intensity scale and anatomical region selector.

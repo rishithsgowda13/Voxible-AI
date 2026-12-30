@@ -110,7 +110,9 @@ flowchart LR
 │   │   └── supabase.ts         # Supabase client & telemetry service
 │   └── types/
 │       └── index.ts            # Shared TypeScript types
-├── supabase_schema.sql         # PostgreSQL schema, RLS policies & realtime publications
+├── docs/
+│   ├── PITCH_DECK.md           # Ideathon pitch deck & roadmap
+│   └── supabase_schema.sql     # PostgreSQL schema, RLS policies & realtime publications
 ├── .env.example                # Optional Supabase environment variable template
 └── package.json                # Dependencies & scripts
 ```
@@ -139,7 +141,7 @@ Voxible AI runs out of the box using browser `localStorage`. To enable Supabase 
 ```bash
 cp .env.example .env.local
 ```
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`, then run [`supabase_schema.sql`](./supabase_schema.sql) in your Supabase SQL Editor.
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`, then run [`docs/supabase_schema.sql`](./docs/supabase_schema.sql) in your Supabase SQL Editor.
 
 ### 4. Start the development server
 ```bash
@@ -157,8 +159,8 @@ Open [http://localhost:3000](http://localhost:3000) and click **Launch Assistant
 
 ## Documentation & License
 
-- **Database Schema:** [`supabase_schema.sql`](./supabase_schema.sql)
-- **Ideation & Pitch Deck:** [`PITCH_DECK.md`](./PITCH_DECK.md)
+- **Database Schema:** [`docs/supabase_schema.sql`](./docs/supabase_schema.sql)
+- **Ideation & Pitch Deck:** [`docs/PITCH_DECK.md`](./docs/PITCH_DECK.md)
 - **License:** [MIT](./LICENSE)
 
 ---
