@@ -1,10 +1,10 @@
 <div align="center">
   <img src="./public/favicon.svg" alt="Voxible AI Logo" width="72" height="72" />
   <h1>Voxible AI</h1>
-  <p><strong>AI-assisted adaptive communication for speech and hearing accessibility</strong></p>
+  <p><strong>Web communication tool for speech and hearing accessibility</strong></p>
   <p>
-    A Next.js bidirectional communication workspace combining live speech transcription, rule-based ASL sign gloss cues,
-    browser text-to-speech, predictive typing, and a frequency-ranked AAC phrase engine.
+    A Next.js workspace combining Web Speech API transcription, keyword-based ASL sign gloss cues,
+    browser text-to-speech across 5 locales, local bi-gram predictive typing, and frequency-recency AAC phrase ranking.
   </p>
 
   <p>
@@ -17,33 +17,27 @@
   </p>
 </div>
 
----
-
 ## Problem & Solution
 
-Deaf, Hard of Hearing (HoH), and non-speaking individuals often face fragmented assistive tools—separate apps for speech-to-text, text-to-speech, and multi-level Augmentative and Alternative Communication (AAC) menus that require excessive tapping in time-sensitive settings.
+Deaf, Hard of Hearing (HoH), and non-speaking individuals often have to switch between separate apps for speech-to-text, text-to-speech, and nested Augmentative and Alternative Communication (AAC) menus that require many taps in time-sensitive settings.
 
-**Voxible AI** provides a unified, bidirectional web workspace (`/patient`) tailored for everyday conversations, hospital care, classrooms, and emergencies:
-- **Incoming speech** is transcribed continuously via the browser's Web Speech API, filtered for self-echo, paired with rule-based ASL sign glosses, and matched with context-aware quick replies.
-- **Outgoing responses** can be composed with predictive word/bi-gram suggestions, selected from environment-specific AAC cards, or triggered from a frequency-recency ranked quick bar and spoken aloud via `speechSynthesis`.
-
----
+Voxible AI combines these tools in a single two-way web workspace (`/patient`) for everyday conversations, hospital care, classrooms, and emergencies:
+- **Incoming speech** is transcribed continuously via the browser's Web Speech API, filtered for self-echo, paired with keyword-based ASL sign glosses, and matched with rule-based quick replies.
+- **Outgoing responses** can be typed with local prefix and bi-gram word suggestions, selected from environment-specific AAC cards, or triggered from a frequency-recency ranked quick bar and spoken aloud via `speechSynthesis`.
 
 ## Key Features
 
 - **Continuous Ambient Listener & Self-Echo Filtering**: Uses `SpeechRecognition` / `webkitSpeechRecognition` (`AppContext`) to transcribe nearby speech in real time while filtering out audio echoed from the device's own TTS playback.
 - **Bidirectional Dialogue Stream & Failure Recovery**: Displays two-way dialogue with confidence badges and rule-based ASL sign gloss tokens (stopword-filtered uppercase keywords). Includes a simulated partner speech mode and automatic fallback chips when confidence drops below `75%`.
-- **Browser Text-to-Speech (TTS)**: Speaks typed messages, AAC cards, pain reports, and emergency alerts aloud using `window.speechSynthesis`.
+- **Browser Text-to-Speech (TTS)**: Speaks typed messages, AAC cards, pain reports, and emergency alerts aloud using `window.speechSynthesis` across 5 locales (`en`, `hi`, `kn`, `es`, `te`).
 - **Rule-Based Predictive Composer & Quick Replies**:
-  - `MessageEditor` provides prefix matching and bi-gram next-word suggestions from a local clinical/conversational corpus and recent dialogue.
+  - `MessageEditor` provides prefix matching and bi-gram next-word suggestions from a local clinical/conversational vocabulary list and recent dialogue.
   - `AmbientResponsePanel` surfaces rule-based quick replies matched to the latest spoken phrase, localized across 5 languages.
-- **Self-Adapting AAC Phrase Engine**: Ranks phrases client-side by usage count, recency, active environment, and custom-added status across 8 contexts (`Conversation`, `Reception`, `Doctor`, `Nurse`, `Pharmacy`, `Classroom`, `Emergency`, `General`).
-- **Hospital Pain & Symptom Map**: Interactive `0–10` pain scale, 6 anatomical regions, and clinical symptom presets that generate structured bedside reports.
+- **Frequency-Recency AAC Phrase Engine**: Ranks phrases client-side by usage count, recency, active environment, and custom-added status across 8 contexts (`Conversation`, `Reception`, `Doctor`, `Nurse`, `Pharmacy`, `Classroom`, `Emergency`, `General`).
+- **Hospital Pain & Symptom Map**: Interactive 0-10 pain scale, 6 anatomical regions, and clinical symptom presets that format structured bedside reports.
 - **Multilingual & Accessibility Controls**: Supports English (`en`), Hindi (`hi`), Kannada (`kn`), Spanish (`es`), and Telugu (`te`), plus persistent High Contrast mode, Text Size scaling (`normal`, `large`, `xlarge`), and Reduced Motion.
-- **Adaptive Micro-Survey & Simulated OTA Patch**: A 3-step feedback modal logs friction telemetry and runs a simulated 3.5-second Over-The-Air (OTA) UI adjustment (flattening layout, enlarging targets, or injecting custom phrases locally).
+- **Feedback Modal & Simulated OTA Patch**: A 3-step feedback modal logs friction telemetry and runs a simulated 3.5-second Over-The-Air (OTA) UI adjustment (flattening layout, enlarging targets, or adding custom phrases locally).
 - **Optional Supabase Cloud Sync**: Syncs dialogue messages, adaptive phrase counts, pain reports, and survey logs to PostgreSQL when Supabase credentials are configured, with automatic `localStorage` fallback.
-
----
 
 ## System Architecture
 
@@ -86,8 +80,6 @@ flowchart LR
     Core -.-> Supa
 ```
 
----
-
 ## Project Structure
 
 ```text
@@ -116,8 +108,6 @@ flowchart LR
 ├── .env.example                # Optional Supabase environment variable template
 └── package.json                # Dependencies & scripts
 ```
-
----
 
 ## Getting Started (Local Setup)
 
@@ -150,21 +140,13 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) and click **Launch Assistant** to open `/patient`.
 
 ### Available Scripts
-- `npm run dev` — Start the Next.js development server
-- `npm run build` — Build for production and run TypeScript checks
-- `npm run start` — Start the production server
-- `npm run lint` — Run ESLint
-
----
+- `npm run dev`: Start the Next.js development server
+- `npm run build`: Build for production and run TypeScript checks
+- `npm run start`: Start the production server
+- `npm run lint`: Run ESLint
 
 ## Documentation & License
 
 - **Database Schema:** [`docs/supabase_schema.sql`](./docs/supabase_schema.sql)
 - **Ideation & Pitch Deck:** [`docs/PITCH_DECK.md`](./docs/PITCH_DECK.md)
 - **License:** [MIT](./LICENSE)
-
----
-
-## Screenshots / Demo
-
-<!-- TODO: Add screenshots or 5-second demo GIF in ./assets/ -->
